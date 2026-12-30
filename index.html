@@ -1,12 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KHT POS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHT POS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: white;
+}
+
+.container {
+    width: 90%;
+    max-width: 420px;
+    margin: 100px auto;
+    background: #17243a;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+h1 {
+    color: #4da3ff;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #394b66;
+    border-radius: 8px;
+    background: #0b1220;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    background: #1677ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+#dashboard {
+    display: none;
+    padding: 25px;
+}
+
+.card {
+    background: #17243a;
+    padding: 20px;
+    margin: 12px 0;
+    border-radius: 12px;
+}
+
+#message {
+    color: #ffb3b3;
+    text-align: center;
+}
+</style>
 </head>
+
 <body>
-    <h1>KHT POS</h1>
-    <p>Point of Sale System</p>
+
+<div class="container" id="loginBox">
+
+<h1>KHT POS</h1>
+<p style="text-align:center">Secure Login</p>
+
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+
+<button id="loginButton" onclick="login()">LOGIN</button>
+
+<p id="message"></p>
+
+</div>
+
+<div id="dashboard">
+
+<h1>KHT POS Dashboard</h1>
+
+<div class="card">📦 Products Management</div>
+<div class="card">🛍️ Sales Management</div>
+<div class="card">📊 Stock Management</div>
+<div class="card">💰 Profit & Reports</div>
+
+<button onclick="logout()">LOGOUT</button>
+
+</div>
+
+<script>
+
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// LOGIN
+async function login() {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    message.textContent = "";
+
+    if (!email || !password) {
+        message.textContent = "Enter email and password";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "PLEASE WAIT...";
+
+    try {
+        const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        showDashboard(data.session);
+
+    } catch (error) {
+        message.textContent = "Login failed. Check your email and password.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "LOGIN";
+    }
+}
+
+// DASHBOARD
+function showDashboard(session) {
+
+    if (!session) return;
+
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+}
+
+// LOGOUT
+async function logout() {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Logout failed. Please try again.");
+        return;
+    }
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("password").value = "";
+}
+
+// CHECK SESSION
+async function checkSession() {
+
+    const { data, error } = await db.auth.getSession();
+
+    if (!error && data.session) {
+        showDashboard(data.session);
+    }
+}
+
+// AUTH STATE
+db.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT") {
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+    }
+
+});
+
+checkSession();
+
+</script>
+
 </body>
 </html>
