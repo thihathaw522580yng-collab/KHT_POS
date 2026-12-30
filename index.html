@@ -3,18 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KHT POS</title>
+<title>KHT POS - Secure Login</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #0b1220;
     color: white;
+    min-height: 100vh;
 }
 
 .container {
@@ -39,6 +42,7 @@ input {
     border-radius: 8px;
     background: #0b1220;
     color: white;
+    font-size: 16px;
 }
 
 button {
@@ -73,61 +77,109 @@ button:disabled {
     color: #ffb3b3;
     text-align: center;
 }
+
+#loading {
+    text-align: center;
+    margin-top: 100px;
+}
 </style>
 </head>
 
 <body>
 
-<div class="container" id="loginBox">
+<div id="loading">Loading KHT POS...</div>
 
-<h1>KHT POS</h1>
-<p style="text-align:center">Secure Login</p>
+<div class="container" id="loginBox" style="display:none;">
 
-<input id="email" type="email" placeholder="Email" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <h1>KHT POS</h1>
+    <p style="text-align:center;">Secure Admin Login</p>
 
-<button id="loginButton" onclick="login()">LOGIN</button>
+    <input
+        id="email"
+        type="email"
+        placeholder="Admin Email"
+        autocomplete="username"
+    >
 
-<p id="message"></p>
+    <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="current-password"
+    >
+
+    <button id="loginButton" onclick="login()">LOGIN</button>
+
+    <p id="message"></p>
 
 </div>
 
 <div id="dashboard">
 
-<h1>KHT POS Dashboard</h1>
+    <h1>KHT POS Dashboard</h1>
 
-<div class="card">📦 Products Management</div>
-<div class="card">🛍️ Sales Management</div>
-<div class="card">📊 Stock Management</div>
-<div class="card">💰 Profit & Reports</div>
+    <p id="welcome"></p>
 
-<button onclick="logout()">LOGOUT</button>
+    <div class="card">📦 Products Management</div>
+    <div class="card">📊 Stock Management</div>
+    <div class="card">🛍️ Sales Management</div>
+    <div class="card">💰 Expenses Management</div>
+    <div class="card">📈 Profit & Reports</div>
+
+    <button onclick="logout()">LOGOUT</button>
 
 </div>
 
 <script>
 
 // SUPABASE CONFIGURATION
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://nlnreqqqoydydgyyecaa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
 
 const db = supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
+// ELEMENTS
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const loading = document.getElementById("loading");
+const message = document.getElementById("message");
+
+// SHOW LOGIN
+function showLogin() {
+    loading.style.display = "none";
+    dashboard.style.display = "none";
+    loginBox.style.display = "block";
+}
+
+// SHOW DASHBOARD
+function showDashboard(session) {
+    if (!session) {
+        showLogin();
+        return;
+    }
+
+    loading.style.display = "none";
+    loginBox.style.display = "none";
+    dashboard.style.display = "block";
+
+    document.getElementById("welcome").textContent =
+        "Logged in as: " + session.user.email;
+}
+
 // LOGIN
 async function login() {
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
-    const message = document.getElementById("message");
     const button = document.getElementById("loginButton");
 
     message.textContent = "";
 
     if (!email || !password) {
-        message.textContent = "Enter email and password";
+        message.textContent = "Please enter email and password.";
         return;
     }
 
@@ -135,30 +187,29 @@ async function login() {
     button.textContent = "PLEASE WAIT...";
 
     try {
+
         const { data, error } = await db.auth.signInWithPassword({
-            email,
-            password
+            email: email,
+            password: password
         });
 
-        if (error) throw error;
+        if (error) {
+            throw error;
+        }
 
         showDashboard(data.session);
 
     } catch (error) {
-        message.textContent = "Login failed. Check your email and password.";
+
+        message.textContent =
+            "Login failed. Check your email and password.";
+
     } finally {
+
         button.disabled = false;
         button.textContent = "LOGIN";
+
     }
-}
-
-// DASHBOARD
-function showDashboard(session) {
-
-    if (!session) return;
-
-    document.getElementById("loginBox").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
 }
 
 // LOGOUT
@@ -171,31 +222,48 @@ async function logout() {
         return;
     }
 
-    document.getElementById("dashboard").style.display = "none";
-    document.getElementById("loginBox").style.display = "block";
     document.getElementById("password").value = "";
+    message.textContent = "";
+
+    showLogin();
 }
 
-// CHECK SESSION
+// CHECK EXISTING SESSION
 async function checkSession() {
 
-    const { data, error } = await db.auth.getSession();
+    try {
 
-    if (!error && data.session) {
-        showDashboard(data.session);
+        const { data, error } = await db.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        if (data.session) {
+            showDashboard(data.session);
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+
+        showLogin();
+        message.textContent = "Connection problem. Please reload.";
+
     }
 }
 
-// AUTH STATE
+// AUTH STATE LISTENER
 db.auth.onAuthStateChange((event, session) => {
 
     if (event === "SIGNED_OUT") {
-        document.getElementById("dashboard").style.display = "none";
-        document.getElementById("loginBox").style.display = "block";
+        document.getElementById("password").value = "";
+        showLogin();
     }
 
 });
 
+// START APP
 checkSession();
 
 </script>
