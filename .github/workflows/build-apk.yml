@@ -19,12 +19,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check POS Source
+      - name: Check Source Files
         run: |
-          test -f index.html || {
-            echo "ERROR: index.html not found"
-            exit 1
-          }
+          test -f index.html
+          test -f file_000000004dc09211a56b1fd6be4dd9d4.png
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -49,11 +47,23 @@ jobs:
           cd kht-app
 
           npm init -y
-
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @supabase/supabase-js@2
 
           mkdir www
           cp ../index.html www/index.html
+
+          SUPABASE_FILE=$(find node_modules/@supabase/supabase-js -path "*/dist/umd/supabase.js" -print -quit)
+
+          if [ -z "$SUPABASE_FILE" ]; then
+            echo "Supabase UMD file not found"
+            exit 1
+          fi
+
+          cp "$SUPABASE_FILE" www/supabase.js
+
+          sed -i 's#https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2#./supabase.js#' www/index.html
+
+          grep -q './supabase.js' www/index.html
 
           cat > capacitor.config.json <<'EOF'
           {
@@ -66,7 +76,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Generate KHT Icons
+      - name: Generate KHT App Icon
         run: |
           python3 -m pip install pillow
 
@@ -80,25 +90,20 @@ jobs:
 
           base = "kht-app/android/app/src/main/res"
 
-          background = (20, 35, 75, 255)
-
-          # Standard launcher icons
-          standard = {
+          for density, size in {
               "mdpi": 48,
               "hdpi": 72,
               "xhdpi": 96,
               "xxhdpi": 144,
               "xxxhdpi": 192
-          }
-
-          for density, size in standard.items():
+          }.items():
               folder = f"{base}/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
 
-              icon = Image.new("RGBA", (size, size), background)
+              icon = Image.new("RGBA", (size, size), "#14234B")
               fitted = source.copy()
               fitted.thumbnail(
-                  (int(size * 0.80), int(size * 0.80)),
+                  (int(size * 0.8), int(size * 0.8)),
                   Image.Resampling.LANCZOS
               )
 
@@ -109,16 +114,13 @@ jobs:
               icon.save(f"{folder}/ic_launcher.png")
               icon.save(f"{folder}/ic_launcher_round.png")
 
-          # Adaptive icon foreground
-          adaptive = {
+          for density, size in {
               "mdpi": 108,
               "hdpi": 162,
               "xhdpi": 216,
               "xxhdpi": 324,
               "xxxhdpi": 432
-          }
-
-          for density, size in adaptive.items():
+          }.items():
               folder = f"{base}/mipmap-{density}"
               icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
 
@@ -130,7 +132,6 @@ jobs:
 
               x = (size - fitted.width) // 2
               y = (size - fitted.height) // 2
-
               icon.alpha_composite(fitted, (x, y))
               icon.save(f"{folder}/ic_launcher_foreground.png")
 
@@ -141,8 +142,7 @@ jobs:
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/kht_icon_background"/>
               <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          '''
+          </adaptive-icon>'''
 
           for name in ["ic_launcher.xml", "ic_launcher_round.xml"]:
               with open(f"{anydpi}/{name}", "w") as f:
@@ -155,8 +155,7 @@ jobs:
               f.write('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="kht_icon_background">#14234B</color>
-          </resources>
-          ''')
+          </resources>''')
           PY
 
       - name: Build Release APK
@@ -166,8 +165,13 @@ jobs:
           ./gradlew assembleRelease
 
       - name: Sign APK
+        env:
+          KEY_PASSWORD: ${{ secrets.KHT_KEYSTORE_PASSWORD }}
         run: |
-          test -n "${{ secrets.KHT_KEYSTORE_PASSWORD }}"
+          if [ -z "$KEY_PASSWORD" ]; then
+            echo "Keystore password is missing"
+            exit 1
+          fi
 
           keytool -genkeypair -v \
             -keystore kht-pos-release.jks \
@@ -175,15 +179,15 @@ jobs:
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
-            -storepass "${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
-            -keypass "${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
+            -storepass "$KEY_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
             -dname "CN=KHT POS, O=KHT, C=MM"
 
           $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
             --ks kht-pos-release.jks \
             --ks-key-alias khtpos \
-            --ks-pass "pass:${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
-            --key-pass "pass:${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
+            --ks-pass env:KEY_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
             --out KHT-POS.apk \
             kht-app/android/app/build/outputs/apk/release/app-release-unsigned.apk
 
