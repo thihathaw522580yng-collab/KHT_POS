@@ -12,7 +12,8 @@ body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif;paddin
 h1{text-align:center;color:#60a5fa}
 h2{color:#60a5fa}
 .card{background:#19263e;padding:18px;border-radius:14px;margin:15px 0}
-input,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #475569;background:#0b1220;color:white;font-size:16px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #475569;background:#0b1220;color:white;font-size:16px}
+textarea{min-height:75px;resize:vertical}
 button{padding:13px;border:0;border-radius:8px;background:#2563eb;color:white;font-size:15px;font-weight:bold;margin:5px 0;cursor:pointer}
 button.secondary{background:#475569}
 button.danger{background:#dc2626}
@@ -27,36 +28,21 @@ button.full{width:100%}
 #message{text-align:center;color:#facc15;padding:10px;overflow-wrap:anywhere}
 .small{color:#94a3b8;font-size:13px}
 .total{font-size:25px;color:#4ade80;font-weight:bold;text-align:center;padding:15px}
-
-/* Receipt */
-#receiptArea{
- background:white;color:#111827;
- max-width:420px;margin:15px auto;padding:25px;
- border-radius:8px;font-family:Arial,sans-serif;
-}
+#receiptArea{background:white;color:#111827;max-width:420px;margin:15px auto;padding:25px;border-radius:8px;font-family:Arial,sans-serif}
 .receiptHeader{text-align:center;border-bottom:1px dashed #999;padding-bottom:12px}
 .receiptHeader h2{color:#111827;margin:5px}
 .receiptMeta{font-size:13px;margin:15px 0;line-height:1.8}
 .receiptTable{width:100%;border-collapse:collapse;font-size:13px}
-.receiptTable th,.receiptTable td{
- padding:9px 3px;border-bottom:1px solid #ddd;text-align:left;
-}
+.receiptTable th,.receiptTable td{padding:9px 3px;border-bottom:1px solid #ddd;text-align:left}
 .receiptTable th:last-child,.receiptTable td:last-child{text-align:right}
-.receiptTotal{
- text-align:right;font-size:19px;font-weight:bold;
- border-top:2px solid #222;padding-top:12px;margin-top:12px
-}
+.receiptTotal{text-align:right;font-size:19px;font-weight:bold;border-top:2px solid #222;padding-top:12px;margin-top:12px}
 .receiptFooter{text-align:center;font-size:12px;margin-top:25px}
 .receiptButtons{max-width:420px;margin:auto}
 @media print{
  body{background:white!important;padding:0!important;color:black!important}
  body *{visibility:hidden!important}
  #receiptArea,#receiptArea *{visibility:visible!important}
- #receiptArea{
-  display:block!important;position:absolute;left:0;top:0;
-  width:100%;max-width:100%;margin:0;padding:10px;
-  border-radius:0;
- }
+ #receiptArea{display:block!important;position:absolute;left:0;top:0;width:100%;max-width:100%;margin:0;padding:10px;border-radius:0}
  .receiptButtons{display:none!important}
  @page{size:auto;margin:10mm}
 }
@@ -93,6 +79,7 @@ button.full{width:100%}
 <button onclick="showPage('newSale')">🛒 NEW SALE</button>
 <button onclick="showPage('products')">📦 Products</button>
 <button onclick="showPage('stock')">📊 Stock</button>
+<button onclick="showPage('customers')">👥 Customers</button>
 <button onclick="showPage('sales')">🧾 Sales History</button>
 <button onclick="showPage('expenses')">💰 Expenses</button>
 <button onclick="showPage('reports')">📈 Reports</button>
@@ -116,16 +103,38 @@ button.full{width:100%}
 <button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
 </div>
 
+<!-- CUSTOMER MANAGEMENT -->
+<div id="customers" class="hidden">
+<div class="card">
+<h2>👥 Customer Management</h2>
+<input id="cname" placeholder="Customer Name">
+<input id="cphone" placeholder="Phone Number">
+<textarea id="caddress" placeholder="Address"></textarea>
+<textarea id="cnotes" placeholder="Notes"></textarea>
+<button class="full green" onclick="saveCustomer()">SAVE CUSTOMER</button>
+<button class="full secondary" onclick="cancelCustomerEdit()">CANCEL / CLEAR</button>
+<input id="customerSearch" placeholder="Search customer..." oninput="renderCustomers()">
+</div>
+<div class="card">
+<h2>Customer List</h2>
+<div id="customerList"></div>
+</div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+
+<!-- NEW SALE -->
 <div id="newSale" class="hidden">
 <div class="card">
 <h2>🛒 New Sale</h2>
+<label>Select Customer (Optional)</label>
+<select id="saleCustomer"></select>
+<p class="small">Customer မရွေးလည်း အရောင်းလုပ်နိုင်ပါတယ်။</p>
 <label>Select Product</label>
 <select id="saleProduct"></select>
 <label>Quantity</label>
 <input id="saleQty" type="number" min="1" value="1">
 <button class="full" onclick="addToCart()">ADD TO CART</button>
 </div>
-
 <div class="card">
 <h2>Shopping Cart</h2>
 <div id="cartList"></div>
@@ -142,6 +151,7 @@ button.full{width:100%}
 <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
+<!-- PRODUCTS -->
 <div id="products" class="hidden">
 <div class="card">
 <h2>Products Management</h2>
@@ -172,7 +182,7 @@ button.full{width:100%}
 <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
-<!-- Receipt Page -->
+<!-- RECEIPT -->
 <div id="receiptPage" class="hidden">
 <div id="receiptArea">
 <div class="receiptHeader">
@@ -184,22 +194,14 @@ button.full{width:100%}
 <div class="receiptMeta">
 <div>Invoice: <b id="rInvoice"></b></div>
 <div>Date: <span id="rDate"></span></div>
+<div>Customer: <b id="rCustomer"></b></div>
 <div>Payment: <b id="rPayment"></b></div>
 </div>
 <table class="receiptTable">
-<thead>
-<tr>
-<th>Product</th>
-<th>Qty</th>
-<th>Price</th>
-<th>Amount</th>
-</tr>
-</thead>
+<thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
 <tbody id="rItems"></tbody>
 </table>
-<div class="receiptTotal">
-TOTAL: <span id="rTotal"></span> MMK
-</div>
+<div class="receiptTotal">TOTAL: <span id="rTotal"></span> MMK</div>
 <div class="receiptFooter">
 <p>Thank you for your purchase!</p>
 <p>Powered by KHT POS</p>
@@ -211,6 +213,7 @@ TOTAL: <span id="rTotal"></span> MMK
 </div>
 </div>
 
+<!-- EXPENSES -->
 <div id="expenses" class="hidden">
 <div class="card">
 <h2>Add Expense</h2>
@@ -243,8 +246,10 @@ let user=null;
 let shops=[];
 let currentShop=null;
 let editingProduct=null;
+let editingCustomer=null;
 let cart=[];
 let productCache=[];
+let customers=[];
 let previousPage="home";
 
 function msg(text){
@@ -278,6 +283,7 @@ async function logout(){
  currentShop=null;
  shops=[];
  cart=[];
+ customers=[];
  document.getElementById("app").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
  msg("Logged out");
@@ -357,16 +363,20 @@ function showPage(page){
   return;
  }
 
- ["home","shops","newSale","products","stock","sales","expenses","reports","receiptPage"]
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage"]
  .forEach(p=>document.getElementById(p).classList.add("hidden"));
 
  document.getElementById(page).classList.remove("hidden");
  msg("");
 
- if(page==="newSale")loadSaleProducts();
+ if(page==="newSale"){
+  loadSaleProducts();
+  loadSaleCustomers();
+ }
  if(page==="products")loadProducts();
  if(page==="stock")loadStock();
  if(page==="sales")loadSales();
+ if(page==="customers")loadCustomers();
  if(page==="expenses")loadExpenses();
  if(page==="reports")loadReports();
  if(page==="shops")renderShopList();
@@ -391,6 +401,134 @@ async function createShop(){
  document.getElementById("shopSelect").value=data.id;
  await openShop();
 }
+
+/* CUSTOMER FUNCTIONS */
+
+async function loadCustomers(){
+ if(!currentShop)return;
+
+ const {data,error}=await db.from("customers")
+ .select("*")
+ .eq("shop_id",currentShop.id)
+ .order("created_at",{ascending:false});
+
+ if(error){msg("Customer loading error: "+error.message);return;}
+
+ customers=data||[];
+ renderCustomers();
+}
+
+function renderCustomers(){
+ const box=document.getElementById("customerList");
+ const search=(document.getElementById("customerSearch").value||"").toLowerCase();
+
+ const filtered=customers.filter(c=>
+  String(c.name||"").toLowerCase().includes(search)||
+  String(c.phone||"").toLowerCase().includes(search)
+ );
+
+ if(!filtered.length){
+  box.innerHTML="<p>Customer မရှိသေးပါ။</p>";
+  return;
+ }
+
+ box.innerHTML=filtered.map(c=>`
+ <div class="item">
+ <h3>${safe(c.name)}</h3>
+ <p>Phone: ${safe(c.phone||"-")}</p>
+ <p>Address: ${safe(c.address||"-")}</p>
+ <p>Notes: ${safe(c.notes||"-")}</p>
+ <button onclick="editCustomer('${c.id}')">EDIT</button>
+ <button class="danger" onclick="deleteCustomer('${c.id}')">DELETE</button>
+ </div>`).join("");
+}
+
+async function saveCustomer(){
+ const name=document.getElementById("cname").value.trim();
+ const phone=document.getElementById("cphone").value.trim();
+ const address=document.getElementById("caddress").value.trim();
+ const notes=document.getElementById("cnotes").value.trim();
+
+ if(!name){msg("Customer Name ဖြည့်ပါ");return;}
+
+ const record={
+  shop_id:currentShop.id,
+  name,phone,address,notes
+ };
+
+ msg("Saving customer...");
+
+ let result;
+
+ if(editingCustomer){
+  result=await db.from("customers")
+  .update(record)
+  .eq("id",editingCustomer)
+  .eq("shop_id",currentShop.id);
+ }else{
+  result=await db.from("customers").insert(record);
+ }
+
+ if(result.error){msg("Customer save error: "+result.error.message);return;}
+
+ cancelCustomerEdit();
+ await loadCustomers();
+ msg("Customer saved successfully");
+}
+
+async function editCustomer(id){
+ const customer=customers.find(c=>String(c.id)===String(id));
+ if(!customer){msg("Customer မတွေ့ပါ");return;}
+
+ editingCustomer=id;
+ document.getElementById("cname").value=customer.name||"";
+ document.getElementById("cphone").value=customer.phone||"";
+ document.getElementById("caddress").value=customer.address||"";
+ document.getElementById("cnotes").value=customer.notes||"";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelCustomerEdit(){
+ editingCustomer=null;
+ ["cname","cphone","caddress","cnotes"]
+ .forEach(id=>document.getElementById(id).value="");
+}
+
+async function deleteCustomer(id){
+ if(!confirm("ဒီ Customer ကို ဖျက်မှာ သေချာပါသလား?"))return;
+
+ const {error}=await db.from("customers")
+ .delete()
+ .eq("id",id)
+ .eq("shop_id",currentShop.id);
+
+ if(error){msg("Delete error: "+error.message);return;}
+
+ await loadCustomers();
+ msg("Customer deleted");
+}
+
+async function loadSaleCustomers(){
+ const {data,error}=await db.from("customers")
+ .select("id,name,phone")
+ .eq("shop_id",currentShop.id)
+ .order("name");
+
+ if(error){msg("Customer loading error: "+error.message);return;}
+
+ customers=data||[];
+ const select=document.getElementById("saleCustomer");
+ select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
+
+ customers.forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.id;
+  option.textContent=c.name+(c.phone?" - "+c.phone:"");
+  select.appendChild(option);
+ });
+}
+
+/* PRODUCTS AND SALES */
 
 async function loadSaleProducts(){
  const {data,error}=await db.from("products")
@@ -476,6 +614,7 @@ async function confirmSale(){
  if(!cart.length){msg("Cart ထဲ Product ထည့်ပါ");return;}
 
  const payment=document.getElementById("paymentMethod").value;
+ const customerId=document.getElementById("saleCustomer").value||null;
  const items=cart.map(x=>({
   product_id:x.product_id,
   quantity:x.quantity
@@ -499,10 +638,22 @@ async function confirmSale(){
 
  cart=[];
  renderCart();
-
  await loadSaleProducts();
 
  if(data&&data.sale_id){
+
+  // Save selected customer to this sale.
+  if(customerId){
+   const {error:customerLinkError}=await db.from("sales")
+    .update({customer_id:customerId})
+    .eq("id",data.sale_id)
+    .eq("shop_id",currentShop.id);
+
+   if(customerLinkError){
+    msg("Sale အောင်မြင်ပါတယ်။ Customer ချိတ်ဆက်မှု မအောင်မြင်ပါ: "+customerLinkError.message);
+   }
+  }
+
   await openReceipt(data.sale_id,"newSale");
  }else{
   alert("SALE SUCCESSFUL!\nInvoice: "+data.invoice_number);
@@ -529,11 +680,22 @@ async function openReceipt(saleId,fromPage){
 
  if(itemError){msg("Receipt items error: "+itemError.message);return;}
 
+ let customerName="Walk-in Customer";
+ if(sale.customer_id){
+  const {data:customer}=await db.from("customers")
+   .select("name")
+   .eq("id",sale.customer_id)
+   .eq("shop_id",currentShop.id)
+   .maybeSingle();
+  if(customer)customerName=customer.name;
+ }
+
  document.getElementById("rShopName").textContent=currentShop.name||"KHT POS";
  document.getElementById("rShopAddress").textContent=currentShop.address||"";
  document.getElementById("rShopPhone").textContent=currentShop.phone||"";
  document.getElementById("rInvoice").textContent=sale.invoice_number||"-";
  document.getElementById("rDate").textContent=new Date(sale.created_at).toLocaleString();
+ document.getElementById("rCustomer").textContent=customerName;
  document.getElementById("rPayment").textContent=sale.payment_method||"-";
 
  document.getElementById("rItems").innerHTML=(items||[]).map(item=>`
@@ -546,7 +708,7 @@ async function openReceipt(saleId,fromPage){
 
  document.getElementById("rTotal").textContent=money(sale.total_amount);
 
- ["home","shops","newSale","products","stock","sales","expenses","reports","receiptPage"]
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage"]
  .forEach(p=>document.getElementById(p).classList.add("hidden"));
 
  document.getElementById("receiptPage").classList.remove("hidden");
@@ -557,6 +719,8 @@ async function openReceipt(saleId,fromPage){
 function backFromReceipt(){
  showPage(previousPage||"sales");
 }
+
+/* PRODUCT MANAGEMENT */
 
 async function loadProducts(){
  const {data,error}=await db.from("products")
@@ -657,15 +821,30 @@ async function loadSales(){
  .order("created_at",{ascending:false});
  if(error){msg(error.message);return;}
 
+ const customerIds=[...new Set((data||[]).map(s=>s.customer_id).filter(Boolean))];
+ let customerMap={};
+
+ if(customerIds.length){
+  const {data:customerData}=await db.from("customers")
+   .select("id,name")
+   .eq("shop_id",currentShop.id)
+   .in("id",customerIds);
+
+  (customerData||[]).forEach(c=>customerMap[c.id]=c.name);
+ }
+
  document.getElementById("salesList").innerHTML=(data||[]).map(s=>`
  <div class="item">
  <b>Invoice: ${safe(s.invoice_number||"-")}</b>
+ <p>Customer: ${safe(customerMap[s.customer_id]||"Walk-in Customer")}</p>
  <p>Total: ${money(s.total_amount)} MMK</p>
  <p>Payment: ${safe(s.payment_method||"-")}</p>
  <p>${safe(new Date(s.created_at).toLocaleString())}</p>
  <button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button>
  </div>`).join("")||"<p>No sales recorded yet.</p>";
 }
+
+/* EXPENSES AND REPORTS */
 
 async function saveExpense(){
  const description=document.getElementById("expenseName").value.trim();
