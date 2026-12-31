@@ -14,31 +14,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
       - name: Install Android Build Tools
-        run: sdkmanager "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Create KHT POS Android Project
+      - name: Create KHT POS Project
         run: |
           mkdir kht-app
           cd kht-app
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
           mkdir www
           echo '<html><body>KHT POS</body></html>' > www/index.html
+
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.kht.pos",
@@ -50,6 +55,7 @@ jobs:
             }
           }
           EOF
+
           npx cap add android
           npx cap sync android
 
@@ -67,17 +73,17 @@ jobs:
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
-            -storepass KHTPOS2026 \
-            -keypass KHTPOS2026 \
-            -dname "CN=KHT POS, OU=KHT, O=KHT, L=Myanmar, ST=Myanmar, C=MM"
+            -storepass "${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
+            -keypass "${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
+            -dname "CN=KHT POS, O=KHT, C=MM"
 
       - name: Sign APK
         run: |
           $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
             --ks kht-pos-release.jks \
             --ks-key-alias khtpos \
-            --ks-pass pass:KHTPOS2026 \
-            --key-pass pass:KHTPOS2026 \
+            --ks-pass "pass:${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
+            --key-pass "pass:${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
             --out KHT-POS.apk \
             kht-app/android/app/build/outputs/apk/release/app-release-unsigned.apk
 
@@ -85,10 +91,8 @@ jobs:
         run: |
           $ANDROID_HOME/build-tools/35.0.0/apksigner verify KHT-POS.apk
 
-      - name: Upload KHT POS APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: KHT-POS-Release
-          path: |
-            KHT-POS.apk
-            kht-pos-release.jks
+          path: KHT-POS.apk
