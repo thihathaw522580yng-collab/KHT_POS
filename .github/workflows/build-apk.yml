@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-apk.yml"
+      - "file_000000004dc09211a56b1fd6be4dd9d4.png"
 
 permissions:
   contents: read
@@ -14,7 +15,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Setup Node.js
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
         uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -27,14 +31,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
 
-      - name: Install Android Build Tools
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Create KHT POS Project
+      - name: Create KHT POS App
         run: |
           mkdir kht-app
           cd kht-app
@@ -59,13 +60,39 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate App Icons
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+
+          icon = Image.open("file_000000004dc09211a56b1fd6be4dd9d4.png").convert("RGBA")
+
+          sizes = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
+          }
+
+          for density, size in sizes.items():
+              folder = f"kht-app/android/app/src/main/res/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+
+              resized = icon.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(f"{folder}/ic_launcher.png")
+              resized.save(f"{folder}/ic_launcher_round.png")
+          PY
+
       - name: Build Release APK
         run: |
           cd kht-app/android
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Generate Signing Key
+      - name: Sign APK
         run: |
           keytool -genkeypair -v \
             -keystore kht-pos-release.jks \
@@ -77,8 +104,6 @@ jobs:
             -keypass "${{ secrets.KHT_KEYSTORE_PASSWORD }}" \
             -dname "CN=KHT POS, O=KHT, C=MM"
 
-      - name: Sign APK
-        run: |
           $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
             --ks kht-pos-release.jks \
             --ks-key-alias khtpos \
