@@ -1,0 +1,94 @@
+name: Build KHT POS Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Build Tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Create KHT POS Android Project
+        run: |
+          mkdir kht-app
+          cd kht-app
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir www
+          echo '<html><body>KHT POS</body></html>' > www/index.html
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.kht.pos",
+            "appName": "KHT POS",
+            "webDir": "www",
+            "server": {
+              "url": "https://thihathaw522580yng-collab.github.io/KHT_POS/",
+              "cleartext": false
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Release APK
+        run: |
+          cd kht-app/android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Generate Signing Key
+        run: |
+          keytool -genkeypair -v \
+            -keystore kht-pos-release.jks \
+            -alias khtpos \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass KHTPOS2026 \
+            -keypass KHTPOS2026 \
+            -dname "CN=KHT POS, OU=KHT, O=KHT, L=Myanmar, ST=Myanmar, C=MM"
+
+      - name: Sign APK
+        run: |
+          $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
+            --ks kht-pos-release.jks \
+            --ks-key-alias khtpos \
+            --ks-pass pass:KHTPOS2026 \
+            --key-pass pass:KHTPOS2026 \
+            --out KHT-POS.apk \
+            kht-app/android/app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - name: Verify APK
+        run: |
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify KHT-POS.apk
+
+      - name: Upload KHT POS APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KHT-POS-Release
+          path: |
+            KHT-POS.apk
+            kht-pos-release.jks
