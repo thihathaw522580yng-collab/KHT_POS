@@ -76,3 +76,435 @@ button.full{width:100%}
 </div>
 <div class="card">
 <h2>My Shop List</h2>
+<div id="shopList"></div>
+</div>
+<button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
+</div>
+
+<div id="products" class="hidden">
+<div class="card">
+<h2>Products Management</h2>
+<input id="pname" placeholder="Product Name">
+<input id="pcategory" placeholder="Category">
+<input id="pcost" type="number" placeholder="Purchase Price">
+<input id="psell" type="number" placeholder="Selling Price">
+<input id="pstock" type="number" placeholder="Stock Quantity">
+<button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
+<button class="full secondary" onclick="cancelEdit()">CANCEL EDIT</button>
+</div>
+<div class="card">
+<h2>Product List</h2>
+<div id="productList"></div>
+</div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+
+<div id="stock" class="hidden card">
+<h2>Stock Management</h2>
+<div id="stockList"></div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+
+<div id="sales" class="hidden card">
+<h2>Sales History</h2>
+<div id="salesList"></div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+
+<div id="expenses" class="hidden">
+<div class="card">
+<h2>Add Expense</h2>
+<input id="expenseName" placeholder="Expense Description">
+<input id="expenseAmount" type="number" placeholder="Amount">
+<button class="full" onclick="saveExpense()">SAVE EXPENSE</button>
+</div>
+<div class="card">
+<h2>Expense History</h2>
+<div id="expenseList"></div>
+</div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+
+<div id="reports" class="hidden card">
+<h2>Business Reports</h2>
+<div id="reportData"></div>
+<button class="full secondary" onclick="showPage('home')">BACK</button>
+</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://nlnreqqqoydydgyyecaa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let user = null;
+let shops = [];
+let currentShop = null;
+let editingProduct = null;
+
+function msg(text){
+ document.getElementById("message").textContent = text || "";
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function money(value){
+ return Number(value || 0).toLocaleString();
+}
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ if(!email || !password){msg("Email နဲ့ Password ဖြည့်ပါ");return;}
+ msg("Logging in...");
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){msg(error.message);return;}
+ user = data.user;
+ await startApp();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ user = null;
+ currentShop = null;
+ shops = [];
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ msg("Logged out");
+}
+
+async function startApp(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ msg("Loading shops...");
+ await loadShops();
+}
+
+async function loadShops(){
+ const {data,error} = await db
+  .from("shops")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){msg("Shop loading error: "+error.message);return;}
+
+ shops = data || [];
+ const select = document.getElementById("shopSelect");
+ select.innerHTML = "";
+
+ shops.forEach(shop=>{
+  const option = document.createElement("option");
+  option.value = shop.id;
+  option.textContent = shop.name;
+  select.appendChild(option);
+ });
+
+ renderShopList();
+
+ if(shops.length === 0){
+  currentShop = null;
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("shops").classList.remove("hidden");
+  document.getElementById("shopTitle").textContent = "Register Your First Shop";
+  msg("ဆိုင်အသစ်တစ်ခု အရင်ဖန်တီးပါ");
+  return;
+ }
+
+ const savedId = localStorage.getItem("kht_pos_shop");
+ const savedShop = shops.find(s=>String(s.id)===String(savedId));
+ currentShop = savedShop || shops[0];
+ select.value = currentShop.id;
+ document.getElementById("shopTitle").textContent = currentShop.name;
+ msg("Shop loaded");
+}
+
+function renderShopList(){
+ const box = document.getElementById("shopList");
+ if(!shops.length){
+  box.innerHTML = "<p>No shops registered.</p>";
+  return;
+ }
+ box.innerHTML = shops.map(shop=>`
+  <div class="item">
+   <h3>${safe(shop.name)}</h3>
+   <p>${safe(shop.phone || "")}</p>
+   <p>${safe(shop.address || "")}</p>
+   <button onclick="selectAndOpen('${shop.id}')">OPEN SHOP</button>
+  </div>
+ `).join("");
+}
+
+function selectAndOpen(id){
+ document.getElementById("shopSelect").value = id;
+ openShop();
+}
+
+async function changeShop(){
+ const id = document.getElementById("shopSelect").value;
+ currentShop = shops.find(s=>String(s.id)===String(id)) || null;
+ if(currentShop){
+  document.getElementById("shopTitle").textContent = currentShop.name;
+  localStorage.setItem("kht_pos_shop",currentShop.id);
+ }
+}
+
+async function openShop(){
+ const id = document.getElementById("shopSelect").value;
+ currentShop = shops.find(s=>String(s.id)===String(id)) || null;
+
+ if(!currentShop){
+  msg("ဖွင့်မည့်ဆိုင်ကို ရွေးချယ်ပါ");
+  return;
+ }
+
+ localStorage.setItem("kht_pos_shop",currentShop.id);
+ document.getElementById("shopTitle").textContent = currentShop.name;
+ document.getElementById("welcome").textContent = "Welcome to "+currentShop.name;
+ document.getElementById("shops").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ msg("Shop opened successfully");
+}
+
+function showPage(page){
+ if(!currentShop && page !== "shops"){
+  msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ");
+  return;
+ }
+ const pages = ["home","shops","products","stock","sales","expenses","reports"];
+ pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ msg("");
+
+ if(page==="products") loadProducts();
+ if(page==="stock") loadStock();
+ if(page==="sales") loadSales();
+ if(page==="expenses") loadExpenses();
+ if(page==="reports") loadReports();
+ if(page==="shops") renderShopList();
+}
+
+async function createShop(){
+ const name = document.getElementById("shopName").value.trim();
+ const phone = document.getElementById("shopPhone").value.trim();
+ const address = document.getElementById("shopAddress").value.trim();
+
+ if(!name){msg("Shop Name ဖြည့်ပါ");return;}
+ msg("Creating shop...");
+
+ const {data,error} = await db.from("shops")
+  .insert({name,phone,address})
+  .select()
+  .single();
+
+ if(error){msg("Create shop error: "+error.message);return;}
+
+ document.getElementById("shopName").value="";
+ document.getElementById("shopPhone").value="";
+ document.getElementById("shopAddress").value="";
+
+ await loadShops();
+ if(data){
+  currentShop = shops.find(s=>String(s.id)===String(data.id)) || data;
+  document.getElementById("shopSelect").value = data.id;
+  await openShop();
+ }
+ msg("Shop created successfully");
+}
+
+async function loadProducts(){
+ const {data,error} = await db.from("products")
+  .select("*").eq("shop_id",currentShop.id)
+  .order("created_at",{ascending:false});
+
+ if(error){msg(error.message);return;}
+ const box = document.getElementById("productList");
+ if(!data || !data.length){box.innerHTML="<p>No products yet.</p>";return;}
+
+ box.innerHTML = data.map(p=>`
+  <div class="item">
+   <b>${safe(p.name)}</b>
+   <p>Category: ${safe(p.category || "-")}</p>
+   <p>Cost: ${money(p.purchase_price)} | Selling: ${money(p.selling_price)}</p>
+   <p>Stock: ${money(p.stock_quantity)}</p>
+   <button onclick="editProduct('${p.id}')">EDIT</button>
+   <button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
+  </div>
+ `).join("");
+}
+
+async function saveProduct(){
+ const name = document.getElementById("pname").value.trim();
+ const category = document.getElementById("pcategory").value.trim();
+ const cost = Number(document.getElementById("pcost").value || 0);
+ const sell = Number(document.getElementById("psell").value || 0);
+ const stock = Number(document.getElementById("pstock").value || 0);
+
+ if(!name){msg("Product Name ဖြည့်ပါ");return;}
+ if(cost<0 || sell<0 || stock<0){msg("အနုတ်တန်ဖိုး မထည့်ရပါ");return;}
+
+ const record = {
+  shop_id:currentShop.id,
+  name,category,
+  purchase_price:cost,
+  selling_price:sell,
+  stock_quantity:stock
+ };
+
+ let result;
+ if(editingProduct){
+  result = await db.from("products").update(record)
+   .eq("id",editingProduct).eq("shop_id",currentShop.id);
+ }else{
+  result = await db.from("products").insert(record);
+ }
+
+ if(result.error){msg(result.error.message);return;}
+ cancelEdit();
+ await loadProducts();
+ msg("Product saved");
+}
+
+async function editProduct(id){
+ const {data,error} = await db.from("products")
+  .select("*").eq("id",id).eq("shop_id",currentShop.id).single();
+ if(error){msg(error.message);return;}
+
+ editingProduct = id;
+ document.getElementById("pname").value = data.name || "";
+ document.getElementById("pcategory").value = data.category || "";
+ document.getElementById("pcost").value = data.purchase_price || 0;
+ document.getElementById("psell").value = data.selling_price || 0;
+ document.getElementById("pstock").value = data.stock_quantity || 0;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+ editingProduct = null;
+ ["pname","pcategory","pcost","psell","pstock"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+}
+
+async function deleteProduct(id){
+ if(!confirm("ဒီ Product ကို ဖျက်မှာ သေချာပါသလား?"))return;
+ const {error} = await db.from("products")
+  .delete().eq("id",id).eq("shop_id",currentShop.id);
+ if(error){msg(error.message);return;}
+ await loadProducts();
+ msg("Product deleted");
+}
+
+async function loadStock(){
+ const {data,error} = await db.from("products")
+  .select("name,category,stock_quantity")
+  .eq("shop_id",currentShop.id)
+  .order("name");
+
+ if(error){msg(error.message);return;}
+ document.getElementById("stockList").innerHTML = (data||[]).map(p=>`
+  <div class="item">
+   <b>${safe(p.name)}</b>
+   <p>${safe(p.category || "")}</p>
+   <h3>Stock: ${money(p.stock_quantity)}</h3>
+  </div>
+ `).join("") || "<p>No stock records.</p>";
+}
+
+async function loadSales(){
+ const {data,error} = await db.from("sales")
+  .select("*").eq("shop_id",currentShop.id)
+  .order("created_at",{ascending:false});
+
+ if(error){msg(error.message);return;}
+ document.getElementById("salesList").innerHTML = (data||[]).map(s=>`
+  <div class="item">
+   <b>Invoice: ${safe(s.invoice_number || "-")}</b>
+   <p>Total: ${money(s.total_amount)}</p>
+   <p>Payment: ${safe(s.payment_method || "-")}</p>
+   <p>${safe(new Date(s.created_at).toLocaleString())}</p>
+  </div>
+ `).join("") || "<p>No sales recorded yet.</p>";
+}
+
+async function saveExpense(){
+ const description = document.getElementById("expenseName").value.trim();
+ const amount = Number(document.getElementById("expenseAmount").value || 0);
+
+ if(!description || amount<=0){msg("Description နဲ့ Amount မှန်ကန်စွာဖြည့်ပါ");return;}
+
+ const {error} = await db.from("expenses").insert({
+  shop_id:currentShop.id,
+  description,
+  amount,
+  created_by:user.id
+ });
+
+ if(error){msg(error.message);return;}
+ document.getElementById("expenseName").value="";
+ document.getElementById("expenseAmount").value="";
+ await loadExpenses();
+ msg("Expense saved");
+}
+
+async function loadExpenses(){
+ const {data,error} = await db.from("expenses")
+  .select("*").eq("shop_id",currentShop.id)
+  .order("created_at",{ascending:false});
+
+ if(error){msg(error.message);return;}
+ document.getElementById("expenseList").innerHTML = (data||[]).map(e=>`
+  <div class="item">
+   <b>${safe(e.description)}</b>
+   <h3>${money(e.amount)} MMK</h3>
+   <p>${safe(new Date(e.created_at).toLocaleString())}</p>
+  </div>
+ `).join("") || "<p>No expenses yet.</p>";
+}
+
+async function loadReports(){
+ const [salesResult,expenseResult] = await Promise.all([
+  db.from("sales").select("total_amount").eq("shop_id",currentShop.id),
+  db.from("expenses").select("amount").eq("shop_id",currentShop.id)
+ ]);
+
+ if(salesResult.error){msg(salesResult.error.message);return;}
+ if(expenseResult.error){msg(expenseResult.error.message);return;}
+
+ const revenue = (salesResult.data||[]).reduce((sum,x)=>sum+Number(x.total_amount||0),0);
+ const expenses = (expenseResult.data||[]).reduce((sum,x)=>sum+Number(x.amount||0),0);
+
+ document.getElementById("reportData").innerHTML = `
+  <div class="stat">Total Sales<strong>${money(revenue)} MMK</strong></div>
+  <div class="stat">Total Expenses<strong>${money(expenses)} MMK</strong></div>
+  <div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div>
+  <p class="small">Balance = Sales minus recorded expenses. Product purchase costs are not included yet.</p>
+ `;
+}
+
+async function checkSession(){
+ const {data,error} = await db.auth.getSession();
+ if(error){msg(error.message);return;}
+ if(data.session){
+  user = data.session.user;
+  await startApp();
+ }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  user=null;
+  currentShop=null;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }
+});
+
+checkSession();
+</script>
+</body>
+</html>
