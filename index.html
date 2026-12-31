@@ -1,95 +1,39 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KHT POS Dashboard V2</title>
+<title>KHT POS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#0b1220;
- color:white;
- font-family:Arial,sans-serif;
- padding:15px;
-}
-.container{max-width:700px;margin:auto}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif;padding:15px}
+.container{max-width:750px;margin:auto}
 h1{text-align:center;color:#60a5fa}
 h2{color:#60a5fa}
-.card{
- background:#19263e;
- padding:20px;
- border-radius:14px;
- margin:15px 0;
-}
-input,select{
- width:100%;
- padding:13px;
- margin:7px 0;
- border-radius:8px;
- border:1px solid #475569;
- background:#0b1220;
- color:white;
- font-size:16px;
-}
-button{
- padding:13px;
- border:0;
- border-radius:8px;
- background:#2563eb;
- color:white;
- font-size:15px;
- font-weight:bold;
- margin:5px 0;
- cursor:pointer;
-}
+.card{background:#19263e;padding:18px;border-radius:14px;margin:15px 0}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #475569;background:#0b1220;color:white;font-size:16px}
+button{padding:13px;border:0;border-radius:8px;background:#2563eb;color:white;font-size:15px;font-weight:bold;margin:5px 0;cursor:pointer}
 button.secondary{background:#475569}
 button.danger{background:#dc2626}
-.menu{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-.menu button{min-height:65px}
+button.green{background:#15803d}
+button.full{width:100%}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu button{min-height:60px}
 .hidden{display:none!important}
-.item{
- background:#0b1220;
- padding:14px;
- margin:10px 0;
- border-radius:10px;
- overflow-wrap:anywhere;
-}
+.item{background:#0b1220;padding:14px;margin:10px 0;border-radius:10px;overflow-wrap:anywhere}
 .item button{margin-right:5px}
-.stat{
- background:#0b1220;
- padding:15px;
- border-radius:10px;
- margin:8px 0;
-}
-.stat strong{
- display:block;
- font-size:22px;
- color:#60a5fa;
- margin-top:8px;
-}
-#message{
- color:#facc15;
- text-align:center;
- padding:10px;
- overflow-wrap:anywhere;
-}
-.full{width:100%}
+.stat{background:#0b1220;padding:15px;border-radius:10px;margin:8px 0}
+.stat strong{display:block;font-size:22px;color:#60a5fa;margin-top:8px}
+#message{text-align:center;color:#facc15;padding:10px;overflow-wrap:anywhere}
+.small{color:#94a3b8;font-size:13px}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h1>KHT POS</h1>
 <p style="text-align:center">Professional Business Management</p>
+<div id="message"></div>
 
 <div id="login" class="card">
 <h2>Admin Login</h2>
@@ -99,13 +43,18 @@ button.danger{background:#dc2626}
 </div>
 
 <div id="app" class="hidden">
-
 <div class="card">
-<h2 id="shopTitle">Dashboard</h2>
-<select id="shopSelect" onchange="changeShop()"></select>
+<h2 id="shopTitle">My Shops</h2>
+<select id="shopSelect"></select>
+<button class="full green" onclick="openShop()">OPEN SHOP</button>
+<button class="full secondary" onclick="showPage('shops')">MY SHOPS / REGISTER SHOP</button>
+<button class="full secondary" onclick="logout()">LOGOUT</button>
 </div>
 
-<div id="home">
+<div id="home" class="hidden">
+<div class="card">
+<h2>Dashboard</h2>
+<p id="welcome"></p>
 <div class="menu">
 <button onclick="showPage('products')">📦 Products</button>
 <button onclick="showPage('stock')">📊 Stock</button>
@@ -115,29 +64,15 @@ button.danger{background:#dc2626}
 <button onclick="showPage('shops')">🏪 My Shops</button>
 </div>
 </div>
+</div>
 
-<div id="products" class="hidden">
+<div id="shops" class="hidden">
 <div class="card">
-<h2>Products Management</h2>
-<input id="pname" placeholder="Product Name">
-<input id="pcategory" placeholder="Category">
-<input id="pcost" type="number" placeholder="Purchase Price">
-<input id="psell" type="number" placeholder="Selling Price">
-<input id="pstock" type="number" placeholder="Stock Quantity">
-<button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
-<button class="secondary full" onclick="cancelEdit()">CANCEL EDIT</button>
+<h2>Register New Shop</h2>
+<input id="shopName" placeholder="Shop Name">
+<input id="shopPhone" placeholder="Phone Number">
+<input id="shopAddress" placeholder="Shop Address">
+<button class="full" onclick="createShop()">CREATE SHOP</button>
 </div>
 <div class="card">
-<h2>Product List</h2>
-<div id="productList"></div>
-</div>
-</div>
-
-<div id="stock" class="hidden card">
-<h2>Stock Management</h2>
-<div id="stockList"></div>
-</div>
-
-<div id="sales" class="hidden card">
-<h2>Sales History</h2>
-<p>Recorded sales
+<h2>My Shop List</h2>
