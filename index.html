@@ -1,65 +1,87 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KHT POS - Shop Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHT POS Dashboard V2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- font-family:Arial,sans-serif;
  background:#0b1220;
  color:white;
- padding:20px;
+ font-family:Arial,sans-serif;
+ padding:15px;
 }
-.container{
- max-width:500px;
- margin:40px auto;
-}
+.container{max-width:700px;margin:auto}
+h1{text-align:center;color:#60a5fa}
+h2{color:#60a5fa}
 .card{
- background:#17243a;
- padding:25px;
- border-radius:15px;
- margin-bottom:20px;
+ background:#19263e;
+ padding:20px;
+ border-radius:14px;
+ margin:15px 0;
 }
-h1,h2{text-align:center}
-input{
+input,select{
  width:100%;
- padding:14px;
- margin:9px 0;
- border:1px solid #34445f;
+ padding:13px;
+ margin:7px 0;
  border-radius:8px;
+ border:1px solid #475569;
  background:#0b1220;
  color:white;
  font-size:16px;
 }
 button{
- width:100%;
- padding:14px;
- margin-top:10px;
+ padding:13px;
  border:0;
  border-radius:8px;
  background:#2563eb;
  color:white;
- font-size:16px;
+ font-size:15px;
  font-weight:bold;
+ margin:5px 0;
+ cursor:pointer;
 }
 button.secondary{background:#475569}
-.hidden{display:none}
-.info{
+button.danger{background:#dc2626}
+.menu{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.menu button{min-height:65px}
+.hidden{display:none!important}
+.item{
+ background:#0b1220;
+ padding:14px;
+ margin:10px 0;
+ border-radius:10px;
+ overflow-wrap:anywhere;
+}
+.item button{margin-right:5px}
+.stat{
  background:#0b1220;
  padding:15px;
- border-radius:8px;
- margin-top:12px;
+ border-radius:10px;
+ margin:8px 0;
+}
+.stat strong{
+ display:block;
+ font-size:22px;
+ color:#60a5fa;
+ margin-top:8px;
 }
 #message{
- text-align:center;
- margin:15px 0;
  color:#facc15;
+ text-align:center;
+ padding:10px;
+ overflow-wrap:anywhere;
 }
+.full{width:100%}
 </style>
 </head>
 
@@ -67,205 +89,55 @@ button.secondary{background:#475569}
 <div class="container">
 
 <h1>KHT POS</h1>
-<p style="text-align:center">Professional Shop Management System</p>
+<p style="text-align:center">Professional Business Management</p>
 
-<div id="loginSection" class="card">
+<div id="login" class="card">
 <h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
+<button class="full" onclick="login()">LOGIN</button>
 </div>
 
-<div id="appSection" class="hidden">
+<div id="app" class="hidden">
 
 <div class="card">
-<h2>Shop Registration</h2>
-<p>Register your shop to start using KHT POS.</p>
-
-<input id="shopName" placeholder="Shop Name">
-<input id="shopPhone" placeholder="Phone Number">
-<input id="shopAddress" placeholder="Shop Address">
-
-<button onclick="createShop()">Create Shop</button>
+<h2 id="shopTitle">Dashboard</h2>
+<select id="shopSelect" onchange="changeShop()"></select>
 </div>
 
+<div id="home">
+<div class="menu">
+<button onclick="showPage('products')">📦 Products</button>
+<button onclick="showPage('stock')">📊 Stock</button>
+<button onclick="showPage('sales')">🛒 Sales History</button>
+<button onclick="showPage('expenses')">💰 Expenses</button>
+<button onclick="showPage('reports')">📈 Reports</button>
+<button onclick="showPage('shops')">🏪 My Shops</button>
+</div>
+</div>
+
+<div id="products" class="hidden">
 <div class="card">
-<h2>My Shops</h2>
-<div id="shopList"></div>
+<h2>Products Management</h2>
+<input id="pname" placeholder="Product Name">
+<input id="pcategory" placeholder="Category">
+<input id="pcost" type="number" placeholder="Purchase Price">
+<input id="psell" type="number" placeholder="Selling Price">
+<input id="pstock" type="number" placeholder="Stock Quantity">
+<button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
+<button class="secondary full" onclick="cancelEdit()">CANCEL EDIT</button>
+</div>
+<div class="card">
+<h2>Product List</h2>
+<div id="productList"></div>
+</div>
 </div>
 
-<div id="dashboard" class="card hidden">
-<h2 id="dashboardName">Shop Dashboard</h2>
-<div class="info">
-<p id="dashboardPhone"></p>
-<p id="dashboardAddress"></p>
-<p>Shop Status: Active</p>
-</div>
-<button class="secondary" onclick="backToShops()">Back to Shops</button>
+<div id="stock" class="hidden card">
+<h2>Stock Management</h2>
+<div id="stockList"></div>
 </div>
 
-<button class="secondary" onclick="logout()">Logout</button>
-
-</div>
-
-<div id="message"></div>
-</div>
-
-<script>
-const SUPABASE_URL = "https://nlnreqqqoydydgyyecaa.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
-
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-let currentUser = null;
-
-function showMessage(text){
- document.getElementById("message").textContent=text;
-}
-
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!email || !password){
-  showMessage("Email and password required.");
-  return;
- }
-
- showMessage("Logging in...");
-
- const {data,error}=await db.auth.signInWithPassword({
-  email,
-  password
- });
-
- if(error){
-  showMessage(error.message);
-  return;
- }
-
- currentUser=data.user;
- await openApp();
-}
-
-async function openApp(){
- document.getElementById("loginSection").classList.add("hidden");
- document.getElementById("appSection").classList.remove("hidden");
- showMessage("Welcome to KHT POS");
- await loadShops();
-}
-
-async function loadShops(){
- const {data,error}=await db
-  .from("shop_members")
-  .select("shop_id,role,shops(id,name,phone,address)")
-  .eq("user_id",currentUser.id);
-
- if(error){
-  showMessage("Unable to load shops: "+error.message);
-  return;
- }
-
- const list=document.getElementById("shopList");
- list.innerHTML="";
-
- if(!data || data.length===0){
-  list.innerHTML="<p>No shops registered yet.</p>";
-  return;
- }
-
- data.forEach(item=>{
-  const shop=item.shops;
-  if(!shop)return;
-
-  const div=document.createElement("div");
-  div.className="info";
-
-  const title=document.createElement("h3");
-  title.textContent=shop.name;
-
-  const role=document.createElement("p");
-  role.textContent="Role: "+item.role;
-
-  const btn=document.createElement("button");
-  btn.textContent="Open Shop";
-  btn.onclick=()=>openShop(shop);
-
-  div.append(title,role,btn);
-  list.appendChild(div);
- });
-}
-
-async function createShop(){
- const name=document.getElementById("shopName").value.trim();
- const phone=document.getElementById("shopPhone").value.trim();
- const address=document.getElementById("shopAddress").value.trim();
-
- if(!name){
-  showMessage("Please enter shop name.");
-  return;
- }
-
- showMessage("Creating shop...");
-
- const {data,error}=await db
-  .from("shops")
-  .insert({
-   name,
-   phone,
-   address
-  })
-  .select()
-  .single();
-
- if(error){
-  showMessage("Shop creation failed: "+error.message);
-  return;
- }
-
- document.getElementById("shopName").value="";
- document.getElementById("shopPhone").value="";
- document.getElementById("shopAddress").value="";
-
- showMessage("Shop created successfully!");
- await loadShops();
- openShop(data);
-}
-
-function openShop(shop){
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("dashboardName").textContent=shop.name;
- document.getElementById("dashboardPhone").textContent="Phone: "+(shop.phone||"Not provided");
- document.getElementById("dashboardAddress").textContent="Address: "+(shop.address||"Not provided");
-}
-
-function backToShops(){
- document.getElementById("dashboard").classList.add("hidden");
-}
-
-async function logout(){
- await db.auth.signOut();
- currentUser=null;
- document.getElementById("appSection").classList.add("hidden");
- document.getElementById("loginSection").classList.remove("hidden");
- showMessage("Logged out.");
-}
-
-async function checkSession(){
- const {data}=await db.auth.getSession();
-
- if(data.session){
-  currentUser=data.session.user;
-  await openApp();
- }
-}
-
-checkSession();
-</script>
-
-</body>
-</html>
+<div id="sales" class="hidden card">
+<h2>Sales History</h2>
+<p>Recorded sales
