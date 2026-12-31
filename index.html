@@ -27,6 +27,39 @@ button.full{width:100%}
 #message{text-align:center;color:#facc15;padding:10px;overflow-wrap:anywhere}
 .small{color:#94a3b8;font-size:13px}
 .total{font-size:25px;color:#4ade80;font-weight:bold;text-align:center;padding:15px}
+
+/* Receipt */
+#receiptArea{
+ background:white;color:#111827;
+ max-width:420px;margin:15px auto;padding:25px;
+ border-radius:8px;font-family:Arial,sans-serif;
+}
+.receiptHeader{text-align:center;border-bottom:1px dashed #999;padding-bottom:12px}
+.receiptHeader h2{color:#111827;margin:5px}
+.receiptMeta{font-size:13px;margin:15px 0;line-height:1.8}
+.receiptTable{width:100%;border-collapse:collapse;font-size:13px}
+.receiptTable th,.receiptTable td{
+ padding:9px 3px;border-bottom:1px solid #ddd;text-align:left;
+}
+.receiptTable th:last-child,.receiptTable td:last-child{text-align:right}
+.receiptTotal{
+ text-align:right;font-size:19px;font-weight:bold;
+ border-top:2px solid #222;padding-top:12px;margin-top:12px
+}
+.receiptFooter{text-align:center;font-size:12px;margin-top:25px}
+.receiptButtons{max-width:420px;margin:auto}
+@media print{
+ body{background:white!important;padding:0!important;color:black!important}
+ body *{visibility:hidden!important}
+ #receiptArea,#receiptArea *{visibility:visible!important}
+ #receiptArea{
+  display:block!important;position:absolute;left:0;top:0;
+  width:100%;max-width:100%;margin:0;padding:10px;
+  border-radius:0;
+ }
+ .receiptButtons{display:none!important}
+ @page{size:auto;margin:10mm}
+}
 </style>
 </head>
 <body>
@@ -86,13 +119,10 @@ button.full{width:100%}
 <div id="newSale" class="hidden">
 <div class="card">
 <h2>🛒 New Sale</h2>
-
 <label>Select Product</label>
 <select id="saleProduct"></select>
-
 <label>Quantity</label>
 <input id="saleQty" type="number" min="1" value="1">
-
 <button class="full" onclick="addToCart()">ADD TO CART</button>
 </div>
 
@@ -100,14 +130,12 @@ button.full{width:100%}
 <h2>Shopping Cart</h2>
 <div id="cartList"></div>
 <div class="total" id="cartTotal">0 MMK</div>
-
 <label>Payment Method</label>
 <select id="paymentMethod">
 <option value="Cash">Cash</option>
 <option value="KPay">KPay</option>
 <option value="WavePay">WavePay</option>
 </select>
-
 <button class="full green" onclick="confirmSale()">CONFIRM SALE</button>
 <button class="full danger" onclick="clearCart()">CLEAR CART</button>
 </div>
@@ -144,6 +172,45 @@ button.full{width:100%}
 <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
+<!-- Receipt Page -->
+<div id="receiptPage" class="hidden">
+<div id="receiptArea">
+<div class="receiptHeader">
+<h2 id="rShopName">KHT POS</h2>
+<div id="rShopAddress"></div>
+<div id="rShopPhone"></div>
+<p>SALES RECEIPT</p>
+</div>
+<div class="receiptMeta">
+<div>Invoice: <b id="rInvoice"></b></div>
+<div>Date: <span id="rDate"></span></div>
+<div>Payment: <b id="rPayment"></b></div>
+</div>
+<table class="receiptTable">
+<thead>
+<tr>
+<th>Product</th>
+<th>Qty</th>
+<th>Price</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="rItems"></tbody>
+</table>
+<div class="receiptTotal">
+TOTAL: <span id="rTotal"></span> MMK
+</div>
+<div class="receiptFooter">
+<p>Thank you for your purchase!</p>
+<p>Powered by KHT POS</p>
+</div>
+</div>
+<div class="receiptButtons">
+<button class="full green" onclick="window.print()">🖨 PRINT / SAVE PDF</button>
+<button class="full secondary" onclick="backFromReceipt()">BACK</button>
+</div>
+</div>
+
 <div id="expenses" class="hidden">
 <div class="card">
 <h2>Add Expense</h2>
@@ -168,9 +235,9 @@ button.full{width:100%}
 </div>
 
 <script>
-const SUPABASE_URL = "https://nlnreqqqoydydgyyecaa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL="https://nlnreqqqoydydgyyecaa.supabase.co";
+const SUPABASE_KEY="sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null;
 let shops=[];
@@ -178,6 +245,7 @@ let currentShop=null;
 let editingProduct=null;
 let cart=[];
 let productCache=[];
+let previousPage="home";
 
 function msg(text){
  document.getElementById("message").textContent=text||"";
@@ -224,7 +292,6 @@ async function startApp(){
 async function loadShops(){
  const {data,error}=await db.from("shops")
  .select("*").order("created_at",{ascending:false});
-
  if(error){msg("Shop loading error: "+error.message);return;}
 
  shops=data||[];
@@ -257,7 +324,6 @@ async function loadShops(){
 function renderShopList(){
  const box=document.getElementById("shopList");
  if(!shops.length){box.innerHTML="<p>No shops registered.</p>";return;}
-
  box.innerHTML=shops.map(shop=>`
  <div class="item">
  <h3>${safe(shop.name)}</h3>
@@ -275,7 +341,6 @@ function selectAndOpen(id){
 async function openShop(){
  const id=document.getElementById("shopSelect").value;
  currentShop=shops.find(s=>String(s.id)===String(id))||null;
-
  if(!currentShop){msg("ဖွင့်မည့်ဆိုင်ကို ရွေးပါ");return;}
 
  localStorage.setItem("kht_pos_shop",currentShop.id);
@@ -292,7 +357,7 @@ function showPage(page){
   return;
  }
 
- ["home","shops","newSale","products","stock","sales","expenses","reports"]
+ ["home","shops","newSale","products","stock","sales","expenses","reports","receiptPage"]
  .forEach(p=>document.getElementById(p).classList.add("hidden"));
 
  document.getElementById(page).classList.remove("hidden");
@@ -311,19 +376,16 @@ async function createShop(){
  const name=document.getElementById("shopName").value.trim();
  const phone=document.getElementById("shopPhone").value.trim();
  const address=document.getElementById("shopAddress").value.trim();
-
  if(!name){msg("Shop Name ဖြည့်ပါ");return;}
  msg("Creating shop...");
 
  const {data,error}=await db.from("shops")
  .insert({name,phone,address}).select().single();
-
  if(error){msg("Create shop error: "+error.message);return;}
 
  document.getElementById("shopName").value="";
  document.getElementById("shopPhone").value="";
  document.getElementById("shopAddress").value="";
-
  await loadShops();
  currentShop=shops.find(s=>String(s.id)===String(data.id))||data;
  document.getElementById("shopSelect").value=data.id;
@@ -332,22 +394,18 @@ async function createShop(){
 
 async function loadSaleProducts(){
  const {data,error}=await db.from("products")
- .select("*").eq("shop_id",currentShop.id)
- .order("name");
-
+ .select("*").eq("shop_id",currentShop.id).order("name");
  if(error){msg(error.message);return;}
 
  productCache=data||[];
  const select=document.getElementById("saleProduct");
  select.innerHTML="";
-
  productCache.filter(p=>Number(p.stock_quantity)>0).forEach(p=>{
   const option=document.createElement("option");
   option.value=p.id;
   option.textContent=p.name+" | "+money(p.selling_price)+" MMK | Stock: "+p.stock_quantity;
   select.appendChild(option);
  });
-
  if(!select.options.length){
   select.innerHTML='<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';
  }
@@ -357,30 +415,24 @@ async function loadSaleProducts(){
 function addToCart(){
  const id=document.getElementById("saleProduct").value;
  const qty=Number(document.getElementById("saleQty").value);
-
  const product=productCache.find(p=>String(p.id)===String(id));
-
  if(!product){msg("Product ရွေးပါ");return;}
  if(!Number.isInteger(qty)||qty<=0){msg("Quantity မှန်ကန်စွာထည့်ပါ");return;}
 
  const existing=cart.find(x=>String(x.product_id)===String(id));
  const newQty=(existing?existing.quantity:0)+qty;
-
  if(newQty>Number(product.stock_quantity)){
   msg("Stock မလုံလောက်ပါ။ လက်ကျန်: "+product.stock_quantity);
   return;
  }
 
- if(existing){
-  existing.quantity=newQty;
- }else{
-  cart.push({
-   product_id:product.id,
-   name:product.name,
-   price:Number(product.selling_price),
-   quantity:qty
-  });
- }
+ if(existing)existing.quantity=newQty;
+ else cart.push({
+  product_id:product.id,
+  name:product.name,
+  price:Number(product.selling_price),
+  quantity:qty
+ });
 
  document.getElementById("saleQty").value=1;
  renderCart();
@@ -389,28 +441,22 @@ function addToCart(){
 
 function renderCart(){
  const box=document.getElementById("cartList");
-
  if(!cart.length){
   box.innerHTML="<p>Cart is empty.</p>";
   document.getElementById("cartTotal").textContent="0 MMK";
   return;
  }
-
  let total=0;
-
  box.innerHTML=cart.map((item,index)=>{
   const subtotal=item.price*item.quantity;
   total+=subtotal;
-
-  return `
-  <div class="item">
+  return `<div class="item">
    <b>${safe(item.name)}</b>
    <p>${money(item.price)} × ${item.quantity}</p>
    <h3>${money(subtotal)} MMK</h3>
    <button class="danger" onclick="removeCartItem(${index})">REMOVE</button>
   </div>`;
  }).join("");
-
  document.getElementById("cartTotal").textContent=money(total)+" MMK";
 }
 
@@ -435,9 +481,8 @@ async function confirmSale(){
   quantity:x.quantity
  }));
 
- if(!confirm("စုစုပေါင်း "+document.getElementById("cartTotal").textContent+" ဖြင့် အရောင်းအတည်ပြုမလား?")){
-  return;
- }
+ const totalText=document.getElementById("cartTotal").textContent;
+ if(!confirm("စုစုပေါင်း "+totalText+" ဖြင့် အရောင်းအတည်ပြုမလား?"))return;
 
  msg("Processing sale...");
 
@@ -455,21 +500,68 @@ async function confirmSale(){
  cart=[];
  renderCart();
 
- alert(
-  "SALE SUCCESSFUL!\n"+
-  "Invoice: "+data.invoice_number+"\n"+
-  "Total: "+money(data.total_amount)+" MMK"
- );
-
  await loadSaleProducts();
- msg("အရောင်းအောင်မြင်ပါသည်။ Stock လျှော့ပြီးပါပြီ။");
+
+ if(data&&data.sale_id){
+  await openReceipt(data.sale_id,"newSale");
+ }else{
+  alert("SALE SUCCESSFUL!\nInvoice: "+data.invoice_number);
+  msg("အရောင်းအောင်မြင်ပါသည်။");
+ }
+}
+
+async function openReceipt(saleId,fromPage){
+ previousPage=fromPage||"sales";
+ msg("Loading receipt...");
+
+ const {data:sale,error:saleError}=await db.from("sales")
+ .select("*")
+ .eq("id",saleId)
+ .eq("shop_id",currentShop.id)
+ .single();
+
+ if(saleError){msg("Invoice error: "+saleError.message);return;}
+
+ const {data:items,error:itemError}=await db.from("sale_items")
+ .select("*")
+ .eq("sale_id",saleId)
+ .eq("shop_id",currentShop.id);
+
+ if(itemError){msg("Receipt items error: "+itemError.message);return;}
+
+ document.getElementById("rShopName").textContent=currentShop.name||"KHT POS";
+ document.getElementById("rShopAddress").textContent=currentShop.address||"";
+ document.getElementById("rShopPhone").textContent=currentShop.phone||"";
+ document.getElementById("rInvoice").textContent=sale.invoice_number||"-";
+ document.getElementById("rDate").textContent=new Date(sale.created_at).toLocaleString();
+ document.getElementById("rPayment").textContent=sale.payment_method||"-";
+
+ document.getElementById("rItems").innerHTML=(items||[]).map(item=>`
+ <tr>
+ <td>${safe(item.product_name)}</td>
+ <td>${money(item.quantity)}</td>
+ <td>${money(item.unit_price)}</td>
+ <td>${money(item.subtotal)}</td>
+ </tr>`).join("");
+
+ document.getElementById("rTotal").textContent=money(sale.total_amount);
+
+ ["home","shops","newSale","products","stock","sales","expenses","reports","receiptPage"]
+ .forEach(p=>document.getElementById(p).classList.add("hidden"));
+
+ document.getElementById("receiptPage").classList.remove("hidden");
+ msg("");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function backFromReceipt(){
+ showPage(previousPage||"sales");
 }
 
 async function loadProducts(){
  const {data,error}=await db.from("products")
  .select("*").eq("shop_id",currentShop.id)
  .order("created_at",{ascending:false});
-
  if(error){msg(error.message);return;}
 
  const box=document.getElementById("productList");
@@ -498,15 +590,11 @@ async function saveProduct(){
  if(!Number.isInteger(stock)){msg("Stock Quantity သည် ကိန်းပြည့်ဖြစ်ရပါမည်");return;}
 
  const record={
-  shop_id:currentShop.id,
-  name,category,
-  purchase_price:cost,
-  selling_price:sell,
-  stock_quantity:stock
+  shop_id:currentShop.id,name,category,
+  purchase_price:cost,selling_price:sell,stock_quantity:stock
  };
 
  let result;
-
  if(editingProduct){
   result=await db.from("products").update(record)
   .eq("id",editingProduct).eq("shop_id",currentShop.id);
@@ -515,7 +603,6 @@ async function saveProduct(){
  }
 
  if(result.error){msg(result.error.message);return;}
-
  cancelEdit();
  await loadProducts();
  msg("Product saved");
@@ -524,7 +611,6 @@ async function saveProduct(){
 async function editProduct(id){
  const {data,error}=await db.from("products")
  .select("*").eq("id",id).eq("shop_id",currentShop.id).single();
-
  if(error){msg(error.message);return;}
 
  editingProduct=id;
@@ -544,10 +630,8 @@ function cancelEdit(){
 
 async function deleteProduct(id){
  if(!confirm("ဒီ Product ကို ဖျက်မှာ သေချာပါသလား?"))return;
-
  const {error}=await db.from("products")
  .delete().eq("id",id).eq("shop_id",currentShop.id);
-
  if(error){msg(error.message);return;}
  await loadProducts();
  msg("Product deleted");
@@ -557,7 +641,6 @@ async function loadStock(){
  const {data,error}=await db.from("products")
  .select("name,category,stock_quantity")
  .eq("shop_id",currentShop.id).order("name");
-
  if(error){msg(error.message);return;}
 
  document.getElementById("stockList").innerHTML=(data||[]).map(p=>`
@@ -572,7 +655,6 @@ async function loadSales(){
  const {data,error}=await db.from("sales")
  .select("*").eq("shop_id",currentShop.id)
  .order("created_at",{ascending:false});
-
  if(error){msg(error.message);return;}
 
  document.getElementById("salesList").innerHTML=(data||[]).map(s=>`
@@ -581,22 +663,18 @@ async function loadSales(){
  <p>Total: ${money(s.total_amount)} MMK</p>
  <p>Payment: ${safe(s.payment_method||"-")}</p>
  <p>${safe(new Date(s.created_at).toLocaleString())}</p>
+ <button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button>
  </div>`).join("")||"<p>No sales recorded yet.</p>";
 }
 
 async function saveExpense(){
  const description=document.getElementById("expenseName").value.trim();
  const amount=Number(document.getElementById("expenseAmount").value||0);
-
  if(!description||amount<=0){msg("Description နဲ့ Amount မှန်ကန်စွာဖြည့်ပါ");return;}
 
  const {error}=await db.from("expenses").insert({
-  shop_id:currentShop.id,
-  description,
-  amount,
-  created_by:user.id
+  shop_id:currentShop.id,description,amount,created_by:user.id
  });
-
  if(error){msg(error.message);return;}
 
  document.getElementById("expenseName").value="";
@@ -609,7 +687,6 @@ async function loadExpenses(){
  const {data,error}=await db.from("expenses")
  .select("*").eq("shop_id",currentShop.id)
  .order("created_at",{ascending:false});
-
  if(error){msg(error.message);return;}
 
  document.getElementById("expenseList").innerHTML=(data||[]).map(e=>`
