@@ -3,269 +3,268 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KHT POS - Secure Login</title>
-
+<title>KHT POS - Shop Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1220;
+ color:white;
+ padding:20px;
 }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #0b1220;
-    color: white;
-    min-height: 100vh;
+.container{
+ max-width:500px;
+ margin:40px auto;
 }
-
-.container {
-    width: 90%;
-    max-width: 420px;
-    margin: 100px auto;
-    background: #17243a;
-    padding: 30px;
-    border-radius: 15px;
+.card{
+ background:#17243a;
+ padding:25px;
+ border-radius:15px;
+ margin-bottom:20px;
 }
-
-h1 {
-    color: #4da3ff;
-    text-align: center;
+h1,h2{text-align:center}
+input{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:1px solid #34445f;
+ border-radius:8px;
+ background:#0b1220;
+ color:white;
+ font-size:16px;
 }
-
-input {
-    width: 100%;
-    padding: 14px;
-    margin: 10px 0;
-    border: 1px solid #394b66;
-    border-radius: 8px;
-    background: #0b1220;
-    color: white;
-    font-size: 16px;
+button{
+ width:100%;
+ padding:14px;
+ margin-top:10px;
+ border:0;
+ border-radius:8px;
+ background:#2563eb;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
 }
-
-button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 12px;
-    background: #1677ff;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
+button.secondary{background:#475569}
+.hidden{display:none}
+.info{
+ background:#0b1220;
+ padding:15px;
+ border-radius:8px;
+ margin-top:12px;
 }
-
-button:disabled {
-    opacity: 0.6;
-}
-
-#dashboard {
-    display: none;
-    padding: 25px;
-}
-
-.card {
-    background: #17243a;
-    padding: 20px;
-    margin: 12px 0;
-    border-radius: 12px;
-}
-
-#message {
-    color: #ffb3b3;
-    text-align: center;
-}
-
-#loading {
-    text-align: center;
-    margin-top: 100px;
+#message{
+ text-align:center;
+ margin:15px 0;
+ color:#facc15;
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<div id="loading">Loading KHT POS...</div>
+<h1>KHT POS</h1>
+<p style="text-align:center">Professional Shop Management System</p>
 
-<div class="container" id="loginBox" style="display:none;">
+<div id="loginSection" class="card">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
 
-    <h1>KHT POS</h1>
-    <p style="text-align:center;">Secure Admin Login</p>
+<div id="appSection" class="hidden">
 
-    <input
-        id="email"
-        type="email"
-        placeholder="Admin Email"
-        autocomplete="username"
-    >
+<div class="card">
+<h2>Shop Registration</h2>
+<p>Register your shop to start using KHT POS.</p>
 
-    <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-    >
+<input id="shopName" placeholder="Shop Name">
+<input id="shopPhone" placeholder="Phone Number">
+<input id="shopAddress" placeholder="Shop Address">
 
-    <button id="loginButton" onclick="login()">LOGIN</button>
+<button onclick="createShop()">Create Shop</button>
+</div>
 
-    <p id="message"></p>
+<div class="card">
+<h2>My Shops</h2>
+<div id="shopList"></div>
+</div>
+
+<div id="dashboard" class="card hidden">
+<h2 id="dashboardName">Shop Dashboard</h2>
+<div class="info">
+<p id="dashboardPhone"></p>
+<p id="dashboardAddress"></p>
+<p>Shop Status: Active</p>
+</div>
+<button class="secondary" onclick="backToShops()">Back to Shops</button>
+</div>
+
+<button class="secondary" onclick="logout()">Logout</button>
 
 </div>
 
-<div id="dashboard">
-
-    <h1>KHT POS Dashboard</h1>
-
-    <p id="welcome"></p>
-
-    <div class="card">📦 Products Management</div>
-    <div class="card">📊 Stock Management</div>
-    <div class="card">🛍️ Sales Management</div>
-    <div class="card">💰 Expenses Management</div>
-    <div class="card">📈 Profit & Reports</div>
-
-    <button onclick="logout()">LOGOUT</button>
-
+<div id="message"></div>
 </div>
 
 <script>
-
-// SUPABASE CONFIGURATION
 const SUPABASE_URL = "https://nlnreqqqoydydgyyecaa.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
 
-const db = supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
-// ELEMENTS
-const loginBox = document.getElementById("loginBox");
-const dashboard = document.getElementById("dashboard");
-const loading = document.getElementById("loading");
-const message = document.getElementById("message");
+let currentUser = null;
 
-// SHOW LOGIN
-function showLogin() {
-    loading.style.display = "none";
-    dashboard.style.display = "none";
-    loginBox.style.display = "block";
+function showMessage(text){
+ document.getElementById("message").textContent=text;
 }
 
-// SHOW DASHBOARD
-function showDashboard(session) {
-    if (!session) {
-        showLogin();
-        return;
-    }
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
-    loading.style.display = "none";
-    loginBox.style.display = "none";
-    dashboard.style.display = "block";
+ if(!email || !password){
+  showMessage("Email and password required.");
+  return;
+ }
 
-    document.getElementById("welcome").textContent =
-        "Logged in as: " + session.user.email;
+ showMessage("Logging in...");
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ currentUser=data.user;
+ await openApp();
 }
 
-// LOGIN
-async function login() {
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const button = document.getElementById("loginButton");
-
-    message.textContent = "";
-
-    if (!email || !password) {
-        message.textContent = "Please enter email and password.";
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "PLEASE WAIT...";
-
-    try {
-
-        const { data, error } = await db.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
-
-        if (error) {
-            throw error;
-        }
-
-        showDashboard(data.session);
-
-    } catch (error) {
-
-        message.textContent =
-            "Login failed. Check your email and password.";
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = "LOGIN";
-
-    }
+async function openApp(){
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("appSection").classList.remove("hidden");
+ showMessage("Welcome to KHT POS");
+ await loadShops();
 }
 
-// LOGOUT
-async function logout() {
+async function loadShops(){
+ const {data,error}=await db
+  .from("shop_members")
+  .select("shop_id,role,shops(id,name,phone,address)")
+  .eq("user_id",currentUser.id);
 
-    const { error } = await db.auth.signOut();
+ if(error){
+  showMessage("Unable to load shops: "+error.message);
+  return;
+ }
 
-    if (error) {
-        alert("Logout failed. Please try again.");
-        return;
-    }
+ const list=document.getElementById("shopList");
+ list.innerHTML="";
 
-    document.getElementById("password").value = "";
-    message.textContent = "";
+ if(!data || data.length===0){
+  list.innerHTML="<p>No shops registered yet.</p>";
+  return;
+ }
 
-    showLogin();
+ data.forEach(item=>{
+  const shop=item.shops;
+  if(!shop)return;
+
+  const div=document.createElement("div");
+  div.className="info";
+
+  const title=document.createElement("h3");
+  title.textContent=shop.name;
+
+  const role=document.createElement("p");
+  role.textContent="Role: "+item.role;
+
+  const btn=document.createElement("button");
+  btn.textContent="Open Shop";
+  btn.onclick=()=>openShop(shop);
+
+  div.append(title,role,btn);
+  list.appendChild(div);
+ });
 }
 
-// CHECK EXISTING SESSION
-async function checkSession() {
+async function createShop(){
+ const name=document.getElementById("shopName").value.trim();
+ const phone=document.getElementById("shopPhone").value.trim();
+ const address=document.getElementById("shopAddress").value.trim();
 
-    try {
+ if(!name){
+  showMessage("Please enter shop name.");
+  return;
+ }
 
-        const { data, error } = await db.auth.getSession();
+ showMessage("Creating shop...");
 
-        if (error) {
-            throw error;
-        }
+ const {data,error}=await db
+  .from("shops")
+  .insert({
+   name,
+   phone,
+   address
+  })
+  .select()
+  .single();
 
-        if (data.session) {
-            showDashboard(data.session);
-        } else {
-            showLogin();
-        }
+ if(error){
+  showMessage("Shop creation failed: "+error.message);
+  return;
+ }
 
-    } catch (error) {
+ document.getElementById("shopName").value="";
+ document.getElementById("shopPhone").value="";
+ document.getElementById("shopAddress").value="";
 
-        showLogin();
-        message.textContent = "Connection problem. Please reload.";
-
-    }
+ showMessage("Shop created successfully!");
+ await loadShops();
+ openShop(data);
 }
 
-// AUTH STATE LISTENER
-db.auth.onAuthStateChange((event, session) => {
+function openShop(shop){
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("dashboardName").textContent=shop.name;
+ document.getElementById("dashboardPhone").textContent="Phone: "+(shop.phone||"Not provided");
+ document.getElementById("dashboardAddress").textContent="Address: "+(shop.address||"Not provided");
+}
 
-    if (event === "SIGNED_OUT") {
-        document.getElementById("password").value = "";
-        showLogin();
-    }
+function backToShops(){
+ document.getElementById("dashboard").classList.add("hidden");
+}
 
-});
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ document.getElementById("appSection").classList.add("hidden");
+ document.getElementById("loginSection").classList.remove("hidden");
+ showMessage("Logged out.");
+}
 
-// START APP
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+
+ if(data.session){
+  currentUser=data.session.user;
+  await openApp();
+ }
+}
+
 checkSession();
-
 </script>
 
 </body>
