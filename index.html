@@ -84,6 +84,7 @@ button.full{width:100%}
 <button onclick="showPage('expenses')">💰 Expenses</button>
 <button onclick="showPage('reports')">📈 Reports</button>
 <button onclick="showPage('shops')">🏪 My Shops</button>
+<button onclick="showPage('staff')">👨‍💼 Staff Management</button>
 </div>
 </div>
 </div>
@@ -99,6 +100,26 @@ button.full{width:100%}
 <div class="card">
 <h2>My Shop List</h2>
 <div id="shopList"></div>
+</div>
+<button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
+</div>
+
+<!-- STAFF MANAGEMENT -->
+<div id="staff" class="hidden">
+<div class="card">
+<h2>👨‍💼 Staff Management</h2>
+<h3>Invite Staff</h3>
+<input id="staffEmail" type="email" placeholder="Staff Email">
+<select id="staffRole">
+<option value="manager">Manager</option>
+<option value="cashier">Cashier</option>
+</select>
+<button class="full green" onclick="inviteStaff()">INVITE STAFF</button>
+</div>
+<div class="card">
+<h2>Staff List</h2>
+<div id="staffList"></div>
+<button class="full secondary" onclick="loadStaff()">🔄 REFRESH</button>
 </div>
 <button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
 </div>
@@ -363,7 +384,7 @@ function showPage(page){
   return;
  }
 
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage"]
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"]
  .forEach(p=>document.getElementById(p).classList.add("hidden"));
 
  document.getElementById(page).classList.remove("hidden");
@@ -380,6 +401,7 @@ function showPage(page){
  if(page==="expenses")loadExpenses();
  if(page==="reports")loadReports();
  if(page==="shops")renderShopList();
+ if(page==="staff")loadStaff();
 }
 
 async function createShop(){
@@ -642,7 +664,6 @@ async function confirmSale(){
 
  if(data&&data.sale_id){
 
-  // Save selected customer to this sale.
   if(customerId){
    const {error:customerLinkError}=await db.from("sales")
     .update({customer_id:customerId})
@@ -708,7 +729,7 @@ async function openReceipt(saleId,fromPage){
 
  document.getElementById("rTotal").textContent=money(sale.total_amount);
 
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage"]
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"]
  .forEach(p=>document.getElementById(p).classList.add("hidden"));
 
  document.getElementById("receiptPage").classList.remove("hidden");
@@ -894,6 +915,115 @@ async function loadReports(){
  <div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div>
  <p class="small">Balance = Sales minus recorded expenses. Product purchase costs are not included yet.</p>`;
 }
+
+/* ================= STAFF MANAGEMENT ================= */
+
+async function staffRequest(action,extra={}) {
+ const {data,error}=await db.functions.invoke("staff-management",{
+  body:{
+   action,
+   shop_id:currentShop.id,
+   ...extra
+  }
+ });
+
+ if(error) {
+  msg("Staff error: "+error.message);
+  return null;
+ }
+
+ if(data && data.error) {
+  msg("Staff error: "+data.error);
+  return null;
+ }
+
+ return data;
+}
+
+async function loadStaff(){
+ if(!currentShop)return;
+
+ const box=document.getElementById("staffList");
+ box.innerHTML="<p>Loading staff...</p>";
+
+ const data=await staffRequest("list");
+ if(!data) {
+  box.innerHTML="<p>Staff list မရနိုင်ပါ။ Error ကို အပေါ်မှာကြည့်ပါ။</p>";
+  return;
+ }
+
+ const staff=data.staff||data.data||[];
+
+ if(!staff.length){
+  box.innerHTML="<p>Staff မရှိသေးပါ။</p>";
+  return;
+ }
+
+ box.innerHTML=staff.map(s=>`
+ <div class="item">
+ <b>${safe(s.email||s.user_id||"Staff")}</b>
+ <p>Role: ${safe(s.role)}</p>
+ <select id="staffRole_${safe(s.id)}">
+  <option value="manager" ${s.role==="manager"?"selected":""}>Manager</option>
+  <option value="cashier" ${s.role==="cashier"?"selected":""}>Cashier</option>
+ </select>
+ <button onclick="changeStaffRole('${s.id}')">CHANGE ROLE</button>
+ <button class="danger" onclick="removeStaff('${s.id}')">REMOVE STAFF</button>
+ </div>
+ `).join("");
+}
+
+async function inviteStaff(){
+ const email=document.getElementById("staffEmail").value.trim();
+ const role=document.getElementById("staffRole").value;
+
+ if(!email){msg("Staff Email ဖြည့်ပါ");return;}
+ if(!currentShop){msg("Shop ကို အရင်ဖွင့်ပါ");return;}
+
+ msg("Sending invitation...");
+
+ const data=await staffRequest("invite",{email,role});
+ if(!data)return;
+
+ document.getElementById("staffEmail").value="";
+ msg("Staff invitation sent successfully");
+ await loadStaff();
+}
+
+async function changeStaffRole(id){
+ const role=document.getElementById("staffRole_"+id).value;
+
+ if(!confirm("Staff role ကို ပြောင်းမှာ သေချာပါသလား?"))return;
+
+ msg("Updating staff role...");
+
+ const data=await staffRequest("change_role",{
+  member_id:id,
+  role
+ });
+
+ if(!data)return;
+
+ msg("Staff role updated");
+ await loadStaff();
+}
+
+async function removeStaff(id){
+ if(!confirm("ဒီ Staff ကို ဖယ်ရှားမှာ သေချာပါသလား?"))return;
+
+ msg("Removing staff...");
+
+ const data=await staffRequest("remove_staff",{
+  member_id:id
+ });
+
+ if(!data)return;
+
+ msg("Staff removed successfully");
+ await loadStaff();
+}
+
+/* ================= END STAFF MANAGEMENT ================= */
 
 async function checkSession(){
  const {data,error}=await db.auth.getSession();
