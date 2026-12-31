@@ -66,7 +66,7 @@ button.full{width:100%}
 <h2 id="shopTitle">My Shops</h2>
 <select id="shopSelect"></select>
 <button class="full green" onclick="openShop()">OPEN SHOP</button>
-<button class="full secondary" onclick="showPage('shops')">MY SHOPS / REGISTER SHOP</button>
+<button id="shopManagementButton" class="full secondary" onclick="showPage('shops')">MY SHOPS / REGISTER SHOP</button>
 <button class="full secondary" onclick="logout()">LOGOUT</button>
 </div>
 
@@ -75,15 +75,15 @@ button.full{width:100%}
 <h2>Dashboard</h2>
 <p id="welcome"></p>
 <div class="menu">
-<button onclick="showPage('newSale')">🛒 NEW SALE</button>
-<button onclick="showPage('products')">📦 Products</button>
-<button onclick="showPage('stock')">📊 Stock</button>
-<button onclick="showPage('customers')">👥 Customers</button>
-<button onclick="showPage('sales')">🧾 Sales History</button>
-<button onclick="showPage('expenses')">💰 Expenses</button>
-<button onclick="showPage('reports')">📈 Reports</button>
-<button onclick="showPage('shops')">🏪 My Shops</button>
-<button onclick="showPage('staff')">👨‍💼 Staff Management</button>
+<button data-page="newSale" onclick="showPage('newSale')">🛒 NEW SALE</button>
+<button data-page="products" onclick="showPage('products')">📦 Products</button>
+<button data-page="stock" onclick="showPage('stock')">📊 Stock</button>
+<button data-page="customers" onclick="showPage('customers')">👥 Customers</button>
+<button data-page="sales" onclick="showPage('sales')">🧾 Sales History</button>
+<button data-page="expenses" onclick="showPage('expenses')">💰 Expenses</button>
+<button data-page="reports" onclick="showPage('reports')">📈 Reports</button>
+<button data-page="shops" onclick="showPage('shops')">🏪 My Shops</button>
+<button data-page="staff" onclick="showPage('staff')">👨‍💼 Staff Management</button>
 </div>
 </div>
 </div>
@@ -255,11 +255,30 @@ const SUPABASE_URL="https://nlnreqqqoydydgyyecaa.supabase.co";
 const SUPABASE_KEY="sb_publishable_iu8BFs5Z9HbIGnvMR2Q6DA_-CvsPI3N";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,shops=[],currentShop=null,editingProduct=null,editingCustomer=null,cart=[],productCache=[],customers=[],previousPage="home";
+let user=null,shops=[],currentShop=null,currentRole=null;
+let editingProduct=null,editingCustomer=null,cart=[],productCache=[],customers=[],previousPage="home";
+
+const ROLE_PERMISSIONS={
+ owner:["newSale","products","stock","customers","sales","expenses","reports","shops","staff"],
+ manager:["newSale","products","stock","customers","sales","expenses","reports"],
+ cashier:["newSale"]
+};
 
 function msg(text){document.getElementById("message").textContent=text||"";}
 function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(value){return Number(value||0).toLocaleString();}
+
+function canAccess(page){
+ return !!(currentRole&&ROLE_PERMISSIONS[currentRole]?.includes(page));
+}
+
+function applyPermissions(){
+ document.querySelectorAll(".menu button[data-page]").forEach(button=>{
+  const page=button.dataset.page;
+  button.classList.toggle("hidden",!canAccess(page));
+ });
+ document.getElementById("shopManagementButton").classList.toggle("hidden",currentRole!=="owner");
+}
 
 async function login(){
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
@@ -267,47 +286,128 @@ async function login(){
  msg("Logging in...");
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){msg(error.message);return;}
- user=data.user;await startApp();
+ user=data.user;
+ await startApp();
 }
+
 async function logout(){
- await db.auth.signOut();user=null;currentShop=null;shops=[];cart=[];customers=[];
+ await db.auth.signOut();
+ user=null;currentShop=null;currentRole=null;shops=[];cart=[];customers=[];
  document.getElementById("app").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");msg("Logged out");
+ document.getElementById("login").classList.remove("hidden");
+ msg("Logged out");
 }
+
 async function startApp(){
  document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");await loadShops();
+ document.getElementById("app").classList.remove("hidden");
+ await loadShops();
 }
+
 async function loadShops(){
  const {data,error}=await db.from("shops").select("*").order("created_at",{ascending:false});
  if(error){msg("Shop loading error: "+error.message);return;}
- shops=data||[];const select=document.getElementById("shopSelect");select.innerHTML="";
- shops.forEach(shop=>{const o=document.createElement("option");o.value=shop.id;o.textContent=shop.name;select.appendChild(o);});
+
+ shops=data||[];
+ const select=document.getElementById("shopSelect");
+ select.innerHTML="";
+
+ shops.forEach(shop=>{
+  const o=document.createElement("option");
+  o.value=shop.id;o.textContent=shop.name;
+  select.appendChild(o);
+ });
+
  renderShopList();
- if(!shops.length){currentShop=null;document.getElementById("home").classList.add("hidden");document.getElementById("shops").classList.remove("hidden");msg("ဆိုင်အသစ်တစ်ခု အရင်ဖန်တီးပါ");return;}
+
+ if(!shops.length){
+  currentShop=null;currentRole=null;
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("shops").classList.remove("hidden");
+  msg("ဆိုင်အသစ်တစ်ခု အရင်ဖန်တီးပါ");
+  return;
+ }
+
  const savedId=localStorage.getItem("kht_pos_shop");
  currentShop=shops.find(s=>String(s.id)===String(savedId))||shops[0];
- select.value=currentShop.id;document.getElementById("shopTitle").textContent=currentShop.name;
+ select.value=currentShop.id;
+ document.getElementById("shopTitle").textContent=currentShop.name;
 }
+
 function renderShopList(){
  const box=document.getElementById("shopList");
  if(!shops.length){box.innerHTML="<p>No shops registered.</p>";return;}
- box.innerHTML=shops.map(s=>`<div class="item"><h3>${safe(s.name)}</h3><p>${safe(s.phone||"")}</p><p>${safe(s.address||"")}</p><button onclick="selectAndOpen('${s.id}')">OPEN SHOP</button></div>`).join("");
+
+ box.innerHTML=shops.map(s=>`
+ <div class="item">
+ <h3>${safe(s.name)}</h3>
+ <p>${safe(s.phone||"")}</p>
+ <p>${safe(s.address||"")}</p>
+ <button onclick="selectAndOpen('${s.id}')">OPEN SHOP</button>
+ </div>`).join("");
 }
-function selectAndOpen(id){document.getElementById("shopSelect").value=id;openShop();}
+
+function selectAndOpen(id){
+ document.getElementById("shopSelect").value=id;
+ openShop();
+}
+
 async function openShop(){
- const id=document.getElementById("shopSelect").value;currentShop=shops.find(s=>String(s.id)===String(id))||null;
- if(!currentShop){msg("ဖွင့်မည့်ဆိုင်ကို ရွေးပါ");return;}
+ const id=document.getElementById("shopSelect").value;
+ const selectedShop=shops.find(s=>String(s.id)===String(id))||null;
+
+ if(!selectedShop){msg("ဖွင့်မည့်ဆိုင်ကို ရွေးပါ");return;}
+
+ currentShop=selectedShop;
+ currentRole=null;
+ msg("Checking staff permission...");
+
+ const result=await staffRequest("my_role");
+
+ if(!result||!["owner","manager","cashier"].includes(result.role)){
+  currentShop=null;
+  currentRole=null;
+  msg("ဒီဆိုင်ကို ဝင်ခွင့်မရှိပါ");
+  return;
+ }
+
+ currentRole=result.role;
+
  localStorage.setItem("kht_pos_shop",currentShop.id);
  document.getElementById("shopTitle").textContent=currentShop.name;
- document.getElementById("welcome").textContent="Welcome to "+currentShop.name;
- document.getElementById("shops").classList.add("hidden");document.getElementById("home").classList.remove("hidden");
+ document.getElementById("welcome").textContent=
+  "Welcome to "+currentShop.name+" | Role: "+currentRole.toUpperCase();
+
+ document.getElementById("shops").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+
+ applyPermissions();
  msg("Shop opened successfully");
 }
+
 function showPage(page){
- if(!currentShop&&page!=="shops"){msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ");return;}
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>document.getElementById(p).classList.add("hidden"));
- document.getElementById(page).classList.remove("hidden");msg("");
+ if(!currentShop&&page!=="shops"){
+  msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ");
+  return;
+ }
+
+ if(page!=="shops"&&!canAccess(page)){
+  msg("ဒီလုပ်ဆောင်ချက်ကို အသုံးပြုခွင့်မရှိပါ");
+  return;
+ }
+
+ if(page==="shops"&&currentRole&&currentRole!=="owner"){
+  msg("Owner သာ Shop Management သုံးနိုင်ပါတယ်");
+  return;
+ }
+
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>{
+  document.getElementById(p).classList.add("hidden");
+ });
+
+ document.getElementById(page).classList.remove("hidden");
+ msg("");
+
  if(page==="newSale"){loadSaleProducts();loadSaleCustomers();}
  if(page==="products")loadProducts();
  if(page==="stock")loadStock();
@@ -318,33 +418,75 @@ function showPage(page){
  if(page==="shops")renderShopList();
  if(page==="staff")loadStaff();
 }
+
 async function createShop(){
- const name=document.getElementById("shopName").value.trim(),phone=document.getElementById("shopPhone").value.trim(),address=document.getElementById("shopAddress").value.trim();
+ if(currentRole&&currentRole!=="owner"){
+  msg("Owner သာ Shop ဖန်တီးနိုင်ပါတယ်");
+  return;
+ }
+
+ const name=document.getElementById("shopName").value.trim();
+ const phone=document.getElementById("shopPhone").value.trim();
+ const address=document.getElementById("shopAddress").value.trim();
+
  if(!name){msg("Shop Name ဖြည့်ပါ");return;}
+
  msg("Creating shop...");
+
  const {data,error}=await db.from("shops").insert({name,phone,address}).select().single();
+
  if(error){msg("Create shop error: "+error.message);return;}
- document.getElementById("shopName").value="";document.getElementById("shopPhone").value="";document.getElementById("shopAddress").value="";
- await loadShops();currentShop=shops.find(s=>String(s.id)===String(data.id))||data;document.getElementById("shopSelect").value=data.id;await openShop();
+
+ document.getElementById("shopName").value="";
+ document.getElementById("shopPhone").value="";
+ document.getElementById("shopAddress").value="";
+
+ await loadShops();
+ currentShop=shops.find(s=>String(s.id)===String(data.id))||data;
+ document.getElementById("shopSelect").value=data.id;
+ await openShop();
 }
 
 /* STAFF MANAGEMENT */
+
 async function staffRequest(action,extra={}){
+ if(!currentShop){msg("Shop မရွေးရသေးပါ");return null;}
+
  const {data,error}=await db.functions.invoke("staff_management",{
   body:{action,shop_id:currentShop.id,...extra}
  });
- if(error){msg("Staff error: "+(error.message||JSON.stringify(error)));return null;}
- if(data&&data.error){msg("Staff error: "+data.error);return null;}
+
+ if(error){
+  msg("Staff error: "+(error.message||JSON.stringify(error)));
+  return null;
+ }
+
+ if(data&&data.error){
+  msg("Staff error: "+data.error);
+  return null;
+ }
+
  return data;
 }
+
 async function loadStaff(){
- if(!currentShop)return;
- const box=document.getElementById("staffList");box.innerHTML="<p>Loading staff...</p>";
+ if(!currentShop||currentRole!=="owner"){
+  msg("Owner သာ Staff Management သုံးနိုင်ပါတယ်");
+  return;
+ }
+
+ const box=document.getElementById("staffList");
+ box.innerHTML="<p>Loading staff...</p>";
+
  const data=await staffRequest("list");
+
  if(!data){box.innerHTML="<p>Staff list မရနိုင်ပါ။ Error ကိုကြည့်ပါ။</p>";return;}
+
  let staff=Array.isArray(data)?data:(data.staff||data.data||data.members||[]);
+
  if(!Array.isArray(staff)){box.innerHTML="<p>Staff data ပုံစံမမှန်ပါ။</p>";return;}
  if(!staff.length){box.innerHTML="<p>Staff မရှိသေးပါ။</p>";return;}
+
  box.innerHTML=staff.map(s=>`
  <div class="item">
  <b>${safe(s.email||s.user_email||s.user_id||"Staff")}</b>
@@ -357,172 +499,539 @@ async function loadStaff(){
  <button class="danger" onclick="removeStaff('${safe(s.id)}')">REMOVE STAFF</button>
  </div>`).join("");
 }
+
 async function inviteStaff(){
- const email=document.getElementById("staffEmail").value.trim(),role=document.getElementById("staffRole").value;
+ if(currentRole!=="owner"){msg("Owner သာ Staff ဖိတ်နိုင်ပါတယ်");return;}
+
+ const email=document.getElementById("staffEmail").value.trim();
+ const role=document.getElementById("staffRole").value;
+
  if(!email){msg("Staff Email ဖြည့်ပါ");return;}
  if(!currentShop){msg("Shop ကို အရင်ဖွင့်ပါ");return;}
+
  msg("Sending invitation...");
+
  const data=await staffRequest("invite",{email,role});
  if(!data)return;
- document.getElementById("staffEmail").value="";msg("Staff invitation sent successfully");await loadStaff();
+
+ document.getElementById("staffEmail").value="";
+ msg("Staff invitation sent successfully");
+ await loadStaff();
 }
+
 async function changeStaffRole(id){
+ if(currentRole!=="owner"){msg("Owner သာ Role ပြောင်းနိုင်ပါတယ်");return;}
+
  const role=document.getElementById("staffRole_"+id).value;
+
  if(!confirm("Staff role ကို ပြောင်းမှာ သေချာပါသလား?"))return;
+
  msg("Updating staff role...");
- const data=await staffRequest("change_role",{member_id:id,role});
- if(!data)return;msg("Staff role updated");await loadStaff();
+
+ const data=await staffRequest("change_role",{staff_id:id,role});
+ if(!data)return;
+
+ msg("Staff role updated");
+ await loadStaff();
 }
+
 async function removeStaff(id){
+ if(currentRole!=="owner"){msg("Owner သာ Staff ဖယ်ရှားနိုင်ပါတယ်");return;}
+
  if(!confirm("ဒီ Staff ကို ဖယ်ရှားမှာ သေချာပါသလား?"))return;
+
  msg("Removing staff...");
- const data=await staffRequest("remove_staff",{member_id:id});
- if(!data)return;msg("Staff removed successfully");await loadStaff();
+
+ const data=await staffRequest("remove_staff",{staff_id:id});
+ if(!data)return;
+
+ msg("Staff removed successfully");
+ await loadStaff();
 }
 
 /* CUSTOMER MANAGEMENT */
+
 async function loadCustomers(){
  if(!currentShop)return;
+
  const {data,error}=await db.from("customers").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+
  if(error){msg("Customer loading error: "+error.message);return;}
- customers=data||[];renderCustomers();
+
+ customers=data||[];
+ renderCustomers();
 }
+
 function renderCustomers(){
- const box=document.getElementById("customerList"),search=(document.getElementById("customerSearch").value||"").toLowerCase();
- const filtered=customers.filter(c=>String(c.name||"").toLowerCase().includes(search)||String(c.phone||"").toLowerCase().includes(search));
+ const box=document.getElementById("customerList");
+ const search=(document.getElementById("customerSearch").value||"").toLowerCase();
+
+ const filtered=customers.filter(c=>
+  String(c.name||"").toLowerCase().includes(search)||
+  String(c.phone||"").toLowerCase().includes(search)
+ );
+
  if(!filtered.length){box.innerHTML="<p>Customer မရှိသေးပါ။</p>";return;}
- box.innerHTML=filtered.map(c=>`<div class="item"><h3>${safe(c.name)}</h3><p>Phone: ${safe(c.phone||"-")}</p><p>Address: ${safe(c.address||"-")}</p><p>Notes: ${safe(c.notes||"-")}</p><button onclick="editCustomer('${c.id}')">EDIT</button><button class="danger" onclick="deleteCustomer('${c.id}')">DELETE</button></div>`).join("");
+
+ box.innerHTML=filtered.map(c=>`
+ <div class="item">
+ <h3>${safe(c.name)}</h3>
+ <p>Phone: ${safe(c.phone||"-")}</p>
+ <p>Address: ${safe(c.address||"-")}</p>
+ <p>Notes: ${safe(c.notes||"-")}</p>
+ <button onclick="editCustomer('${c.id}')">EDIT</button>
+ <button class="danger" onclick="deleteCustomer('${c.id}')">DELETE</button>
+ </div>`).join("");
 }
+
 async function saveCustomer(){
- const name=document.getElementById("cname").value.trim(),phone=document.getElementById("cphone").value.trim(),address=document.getElementById("caddress").value.trim(),notes=document.getElementById("cnotes").value.trim();
+ if(!canAccess("customers")){msg("ခွင့်ပြုချက်မရှိပါ");return;}
+
+ const name=document.getElementById("cname").value.trim();
+ const phone=document.getElementById("cphone").value.trim();
+ const address=document.getElementById("caddress").value.trim();
+ const notes=document.getElementById("cnotes").value.trim();
+
  if(!name){msg("Customer Name ဖြည့်ပါ");return;}
- const record={shop_id:currentShop.id,name,phone,address,notes};msg("Saving customer...");
- let result=editingCustomer?await db.from("customers").update(record).eq("id",editingCustomer).eq("shop_id",currentShop.id):await db.from("customers").insert(record);
+
+ const record={shop_id:currentShop.id,name,phone,address,notes};
+ msg("Saving customer...");
+
+ let result=editingCustomer
+  ?await db.from("customers").update(record).eq("id",editingCustomer).eq("shop_id",currentShop.id)
+  :await db.from("customers").insert(record);
+
  if(result.error){msg("Customer save error: "+result.error.message);return;}
- cancelCustomerEdit();await loadCustomers();msg("Customer saved successfully");
+
+ cancelCustomerEdit();
+ await loadCustomers();
+ msg("Customer saved successfully");
 }
+
 async function editCustomer(id){
- const c=customers.find(x=>String(x.id)===String(id));if(!c){msg("Customer မတွေ့ပါ");return;}
- editingCustomer=id;document.getElementById("cname").value=c.name||"";document.getElementById("cphone").value=c.phone||"";document.getElementById("caddress").value=c.address||"";document.getElementById("cnotes").value=c.notes||"";window.scrollTo({top:0,behavior:"smooth"});
+ if(!canAccess("customers"))return;
+
+ const c=customers.find(x=>String(x.id)===String(id));
+ if(!c){msg("Customer မတွေ့ပါ");return;}
+
+ editingCustomer=id;
+ document.getElementById("cname").value=c.name||"";
+ document.getElementById("cphone").value=c.phone||"";
+ document.getElementById("caddress").value=c.address||"";
+ document.getElementById("cnotes").value=c.notes||"";
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-function cancelCustomerEdit(){editingCustomer=null;["cname","cphone","caddress","cnotes"].forEach(id=>document.getElementById(id).value="");}
+
+function cancelCustomerEdit(){
+ editingCustomer=null;
+ ["cname","cphone","caddress","cnotes"].forEach(id=>document.getElementById(id).value="");
+}
+
 async function deleteCustomer(id){
+ if(!canAccess("customers"))return;
  if(!confirm("ဒီ Customer ကို ဖျက်မှာ သေချာပါသလား?"))return;
+
  const {error}=await db.from("customers").delete().eq("id",id).eq("shop_id",currentShop.id);
- if(error){msg("Delete error: "+error.message);return;}await loadCustomers();msg("Customer deleted");
+
+ if(error){msg("Delete error: "+error.message);return;}
+
+ await loadCustomers();
+ msg("Customer deleted");
 }
+
 async function loadSaleCustomers(){
  const {data,error}=await db.from("customers").select("id,name,phone").eq("shop_id",currentShop.id).order("name");
+
  if(error){msg("Customer loading error: "+error.message);return;}
- customers=data||[];const select=document.getElementById("saleCustomer");select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
- customers.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name+(c.phone?" - "+c.phone:"");select.appendChild(o);});
+
+ customers=data||[];
+
+ const select=document.getElementById("saleCustomer");
+ select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
+
+ customers.forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c.id;
+  o.textContent=c.name+(c.phone?" - "+c.phone:"");
+  select.appendChild(o);
+ });
 }
 
 /* PRODUCTS AND SALES */
+
 async function loadSaleProducts(){
  const {data,error}=await db.from("products").select("*").eq("shop_id",currentShop.id).order("name");
+
  if(error){msg(error.message);return;}
- productCache=data||[];const select=document.getElementById("saleProduct");select.innerHTML="";
- productCache.filter(p=>Number(p.stock_quantity)>0).forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name+" | "+money(p.selling_price)+" MMK | Stock: "+p.stock_quantity;select.appendChild(o);});
- if(!select.options.length)select.innerHTML='<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';renderCart();
+
+ productCache=data||[];
+
+ const select=document.getElementById("saleProduct");
+ select.innerHTML="";
+
+ productCache.filter(p=>Number(p.stock_quantity)>0).forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.name+" | "+money(p.selling_price)+" MMK | Stock: "+p.stock_quantity;
+  select.appendChild(o);
+ });
+
+ if(!select.options.length)select.innerHTML='<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';
+
+ renderCart();
 }
+
 function addToCart(){
- const id=document.getElementById("saleProduct").value,qty=Number(document.getElementById("saleQty").value),p=productCache.find(x=>String(x.id)===String(id));
- if(!p){msg("Product ရွေးပါ");return;}if(!Number.isInteger(qty)||qty<=0){msg("Quantity မှန်ကန်စွာထည့်ပါ");return;}
- const old=cart.find(x=>String(x.product_id)===String(id)),newQty=(old?old.quantity:0)+qty;
+ if(!canAccess("newSale")){msg("ခွင့်ပြုချက်မရှိပါ");return;}
+
+ const id=document.getElementById("saleProduct").value;
+ const qty=Number(document.getElementById("saleQty").value);
+ const p=productCache.find(x=>String(x.id)===String(id));
+
+ if(!p){msg("Product ရွေးပါ");return;}
+ if(!Number.isInteger(qty)||qty<=0){msg("Quantity မှန်ကန်စွာထည့်ပါ");return;}
+
+ const old=cart.find(x=>String(x.product_id)===String(id));
+ const newQty=(old?old.quantity:0)+qty;
+
  if(newQty>Number(p.stock_quantity)){msg("Stock မလုံလောက်ပါ။ လက်ကျန်: "+p.stock_quantity);return;}
- if(old)old.quantity=newQty;else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:qty});
- document.getElementById("saleQty").value=1;renderCart();msg("Cart ထဲထည့်ပြီးပါပြီ");
+
+ if(old)old.quantity=newQty;
+ else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:qty});
+
+ document.getElementById("saleQty").value=1;
+ renderCart();
+ msg("Cart ထဲထည့်ပြီးပါပြီ");
 }
+
 function renderCart(){
- const box=document.getElementById("cartList");if(!cart.length){box.innerHTML="<p>Cart is empty.</p>";document.getElementById("cartTotal").textContent="0 MMK";return;}
- let total=0;box.innerHTML=cart.map((x,i)=>{const sub=x.price*x.quantity;total+=sub;return `<div class="item"><b>${safe(x.name)}</b><p>${money(x.price)} × ${x.quantity}</p><h3>${money(sub)} MMK</h3><button class="danger" onclick="removeCartItem(${i})">REMOVE</button></div>`;}).join("");document.getElementById("cartTotal").textContent=money(total)+" MMK";
+ const box=document.getElementById("cartList");
+
+ if(!cart.length){
+  box.innerHTML="<p>Cart is empty.</p>";
+  document.getElementById("cartTotal").textContent="0 MMK";
+  return;
+ }
+
+ let total=0;
+
+ box.innerHTML=cart.map((x,i)=>{
+  const sub=x.price*x.quantity;
+  total+=sub;
+
+  return `<div class="item">
+  <b>${safe(x.name)}</b>
+  <p>${money(x.price)} × ${x.quantity}</p>
+  <h3>${money(sub)} MMK</h3>
+  <button class="danger" onclick="removeCartItem(${i})">REMOVE</button>
+  </div>`;
+ }).join("");
+
+ document.getElementById("cartTotal").textContent=money(total)+" MMK";
 }
-function removeCartItem(i){cart.splice(i,1);renderCart();}
-function clearCart(){cart=[];renderCart();msg("Cart cleared");}
+
+function removeCartItem(i){
+ cart.splice(i,1);
+ renderCart();
+}
+
+function clearCart(){
+ cart=[];
+ renderCart();
+ msg("Cart cleared");
+}
+
 async function confirmSale(){
- if(!currentShop){msg("Shop မရွေးရသေးပါ");return;}if(!cart.length){msg("Cart ထဲ Product ထည့်ပါ");return;}
- const payment=document.getElementById("paymentMethod").value,customerId=document.getElementById("saleCustomer").value||null,items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+ if(!canAccess("newSale")){msg("ခွင့်ပြုချက်မရှိပါ");return;}
+ if(!currentShop){msg("Shop မရွေးရသေးပါ");return;}
+ if(!cart.length){msg("Cart ထဲ Product ထည့်ပါ");return;}
+
+ const payment=document.getElementById("paymentMethod").value;
+ const customerId=document.getElementById("saleCustomer").value||null;
+ const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+
  if(!confirm("စုစုပေါင်း "+document.getElementById("cartTotal").textContent+" ဖြင့် အရောင်းအတည်ပြုမလား?"))return;
+
  msg("Processing sale...");
- const {data,error}=await db.rpc("create_pos_sale",{p_shop_id:currentShop.id,p_payment_method:payment,p_items:items});
+
+ const {data,error}=await db.rpc("create_pos_sale",{
+  p_shop_id:currentShop.id,
+  p_payment_method:payment,
+  p_items:items
+ });
+
  if(error){msg("Sale error: "+error.message);return;}
- cart=[];renderCart();await loadSaleProducts();
+
+ cart=[];
+ renderCart();
+ await loadSaleProducts();
+
  if(data&&data.sale_id){
-  if(customerId){const {error:e}=await db.from("sales").update({customer_id:customerId}).eq("id",data.sale_id).eq("shop_id",currentShop.id);if(e)msg("Sale အောင်မြင်ပါတယ်။ Customer ချိတ်ဆက်မှု မအောင်မြင်ပါ: "+e.message);}
+  if(customerId){
+   const {error:e}=await db.from("sales").update({customer_id:customerId}).eq("id",data.sale_id).eq("shop_id",currentShop.id);
+   if(e)msg("Sale အောင်မြင်ပါတယ်။ Customer ချိတ်ဆက်မှု မအောင်မြင်ပါ: "+e.message);
+  }
+
   await openReceipt(data.sale_id,"newSale");
- }else{alert("SALE SUCCESSFUL!\nInvoice: "+data.invoice_number);msg("အရောင်းအောင်မြင်ပါသည်။");}
+ }else{
+  alert("SALE SUCCESSFUL!\nInvoice: "+data.invoice_number);
+  msg("အရောင်းအောင်မြင်ပါသည်။");
+ }
 }
+
 async function openReceipt(id,fromPage){
- previousPage=fromPage||"sales";msg("Loading receipt...");
+ if(!canAccess("sales")&&!canAccess("newSale"))return;
+
+ previousPage=fromPage||"sales";
+ msg("Loading receipt...");
+
  const {data:sale,error}=await db.from("sales").select("*").eq("id",id).eq("shop_id",currentShop.id).single();
+
  if(error){msg("Invoice error: "+error.message);return;}
+
  const {data:items,error:itemError}=await db.from("sale_items").select("*").eq("sale_id",id).eq("shop_id",currentShop.id);
+
  if(itemError){msg("Receipt items error: "+itemError.message);return;}
+
  let customerName="Walk-in Customer";
- if(sale.customer_id){const {data:c}=await db.from("customers").select("name").eq("id",sale.customer_id).eq("shop_id",currentShop.id).maybeSingle();if(c)customerName=c.name;}
- document.getElementById("rShopName").textContent=currentShop.name||"KHT POS";document.getElementById("rShopAddress").textContent=currentShop.address||"";document.getElementById("rShopPhone").textContent=currentShop.phone||"";document.getElementById("rInvoice").textContent=sale.invoice_number||"-";document.getElementById("rDate").textContent=new Date(sale.created_at).toLocaleString();document.getElementById("rCustomer").textContent=customerName;document.getElementById("rPayment").textContent=sale.payment_method||"-";
- document.getElementById("rItems").innerHTML=(items||[]).map(x=>`<tr><td>${safe(x.product_name)}</td><td>${money(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.subtotal)}</td></tr>`).join("");document.getElementById("rTotal").textContent=money(sale.total_amount);
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>document.getElementById(p).classList.add("hidden"));document.getElementById("receiptPage").classList.remove("hidden");msg("");window.scrollTo({top:0,behavior:"smooth"});
+
+ if(sale.customer_id){
+  const {data:c}=await db.from("customers").select("name").eq("id",sale.customer_id).eq("shop_id",currentShop.id).maybeSingle();
+  if(c)customerName=c.name;
+ }
+
+ document.getElementById("rShopName").textContent=currentShop.name||"KHT POS";
+ document.getElementById("rShopAddress").textContent=currentShop.address||"";
+ document.getElementById("rShopPhone").textContent=currentShop.phone||"";
+ document.getElementById("rInvoice").textContent=sale.invoice_number||"-";
+ document.getElementById("rDate").textContent=new Date(sale.created_at).toLocaleString();
+ document.getElementById("rCustomer").textContent=customerName;
+ document.getElementById("rPayment").textContent=sale.payment_method||"-";
+
+ document.getElementById("rItems").innerHTML=(items||[]).map(x=>
+  `<tr><td>${safe(x.product_name)}</td><td>${money(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.subtotal)}</td></tr>`
+ ).join("");
+
+ document.getElementById("rTotal").textContent=money(sale.total_amount);
+
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>{
+  document.getElementById(p).classList.add("hidden");
+ });
+
+ document.getElementById("receiptPage").classList.remove("hidden");
+ msg("");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-function backFromReceipt(){showPage(previousPage||"sales");}
+
+function backFromReceipt(){
+ showPage(previousPage||"sales");
+}
 
 /* PRODUCT MANAGEMENT */
+
 async function loadProducts(){
  const {data,error}=await db.from("products").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
- if(error){msg(error.message);return;}const box=document.getElementById("productList");
+
+ if(error){msg(error.message);return;}
+
+ const box=document.getElementById("productList");
+
  if(!data||!data.length){box.innerHTML="<p>No products yet.</p>";return;}
- box.innerHTML=data.map(p=>`<div class="item"><b>${safe(p.name)}</b><p>Category: ${safe(p.category||"-")}</p><p>Cost: ${money(p.purchase_price)} | Selling: ${money(p.selling_price)}</p><p>Stock: ${money(p.stock_quantity)}</p><button onclick="editProduct('${p.id}')">EDIT</button><button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button></div>`).join("");
+
+ box.innerHTML=data.map(p=>`
+ <div class="item">
+ <b>${safe(p.name)}</b>
+ <p>Category: ${safe(p.category||"-")}</p>
+ <p>Cost: ${money(p.purchase_price)} | Selling: ${money(p.selling_price)}</p>
+ <p>Stock: ${money(p.stock_quantity)}</p>
+ <button onclick="editProduct('${p.id}')">EDIT</button>
+ <button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
+ </div>`).join("");
 }
+
 async function saveProduct(){
- const name=document.getElementById("pname").value.trim(),category=document.getElementById("pcategory").value.trim(),cost=Number(document.getElementById("pcost").value||0),sell=Number(document.getElementById("psell").value||0),stock=Number(document.getElementById("pstock").value||0);
- if(!name){msg("Product Name ဖြည့်ပါ");return;}if(cost<0||sell<0||stock<0){msg("အနုတ်တန်ဖိုး မထည့်ရပါ");return;}if(!Number.isInteger(stock)){msg("Stock Quantity သည် ကိန်းပြည့်ဖြစ်ရပါမည်");return;}
- const record={shop_id:currentShop.id,name,category,purchase_price:cost,selling_price:sell,stock_quantity:stock};
- const result=editingProduct?await db.from("products").update(record).eq("id",editingProduct).eq("shop_id",currentShop.id):await db.from("products").insert(record);
- if(result.error){msg(result.error.message);return;}cancelEdit();await loadProducts();msg("Product saved");
+ if(!canAccess("products"))return;
+
+ const name=document.getElementById("pname").value.trim();
+ const category=document.getElementById("pcategory").value.trim();
+ const cost=Number(document.getElementById("pcost").value||0);
+ const sell=Number(document.getElementById("psell").value||0);
+ const stock=Number(document.getElementById("pstock").value||0);
+
+ if(!name){msg("Product Name ဖြည့်ပါ");return;}
+ if(cost<0||sell<0||stock<0){msg("အနုတ်တန်ဖိုး မထည့်ရပါ");return;}
+ if(!Number.isInteger(stock)){msg("Stock Quantity သည် ကိန်းပြည့်ဖြစ်ရပါမည်");return;}
+
+ const record={
+  shop_id:currentShop.id,
+  name,category,
+  purchase_price:cost,
+  selling_price:sell,
+  stock_quantity:stock
+ };
+
+ const result=editingProduct
+  ?await db.from("products").update(record).eq("id",editingProduct).eq("shop_id",currentShop.id)
+  :await db.from("products").insert(record);
+
+ if(result.error){msg(result.error.message);return;}
+
+ cancelEdit();
+ await loadProducts();
+ msg("Product saved");
 }
+
 async function editProduct(id){
- const {data,error}=await db.from("products").select("*").eq("id",id).eq("shop_id",currentShop.id).single();if(error){msg(error.message);return;}
- editingProduct=id;document.getElementById("pname").value=data.name||"";document.getElementById("pcategory").value=data.category||"";document.getElementById("pcost").value=data.purchase_price||0;document.getElementById("psell").value=data.selling_price||0;document.getElementById("pstock").value=data.stock_quantity||0;window.scrollTo({top:0,behavior:"smooth"});
+ if(!canAccess("products"))return;
+
+ const {data,error}=await db.from("products").select("*").eq("id",id).eq("shop_id",currentShop.id).single();
+
+ if(error){msg(error.message);return;}
+
+ editingProduct=id;
+ document.getElementById("pname").value=data.name||"";
+ document.getElementById("pcategory").value=data.category||"";
+ document.getElementById("pcost").value=data.purchase_price||0;
+ document.getElementById("psell").value=data.selling_price||0;
+ document.getElementById("pstock").value=data.stock_quantity||0;
+
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-function cancelEdit(){editingProduct=null;["pname","pcategory","pcost","psell","pstock"].forEach(id=>document.getElementById(id).value="");}
+
+function cancelEdit(){
+ editingProduct=null;
+ ["pname","pcategory","pcost","psell","pstock"].forEach(id=>document.getElementById(id).value="");
+}
+
 async function deleteProduct(id){
- if(!confirm("ဒီ Product ကို ဖျက်မှာ သေချာပါသလား?"))return;const {error}=await db.from("products").delete().eq("id",id).eq("shop_id",currentShop.id);if(error){msg(error.message);return;}await loadProducts();msg("Product deleted");
+ if(!canAccess("products"))return;
+ if(!confirm("ဒီ Product ကို ဖျက်မှာ သေချာပါသလား?"))return;
+
+ const {error}=await db.from("products").delete().eq("id",id).eq("shop_id",currentShop.id);
+
+ if(error){msg(error.message);return;}
+
+ await loadProducts();
+ msg("Product deleted");
 }
+
 async function loadStock(){
- const {data,error}=await db.from("products").select("name,category,stock_quantity").eq("shop_id",currentShop.id).order("name");if(error){msg(error.message);return;}
- document.getElementById("stockList").innerHTML=(data||[]).map(p=>`<div class="item"><b>${safe(p.name)}</b><p>${safe(p.category||"")}</p><h3>Stock: ${money(p.stock_quantity)}</h3></div>`).join("")||"<p>No stock records.</p>";
+ const {data,error}=await db.from("products").select("name,category,stock_quantity").eq("shop_id",currentShop.id).order("name");
+
+ if(error){msg(error.message);return;}
+
+ document.getElementById("stockList").innerHTML=(data||[]).map(p=>`
+ <div class="item">
+ <b>${safe(p.name)}</b>
+ <p>${safe(p.category||"")}</p>
+ <h3>Stock: ${money(p.stock_quantity)}</h3>
+ </div>`).join("")||"<p>No stock records.</p>";
 }
+
 async function loadSales(){
- const {data,error}=await db.from("sales").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});if(error){msg(error.message);return;}
- const ids=[...new Set((data||[]).map(s=>s.customer_id).filter(Boolean))];let map={};
- if(ids.length){const {data:cs}=await db.from("customers").select("id,name").eq("shop_id",currentShop.id).in("id",ids);(cs||[]).forEach(c=>map[c.id]=c.name);}
- document.getElementById("salesList").innerHTML=(data||[]).map(s=>`<div class="item"><b>Invoice: ${safe(s.invoice_number||"-")}</b><p>Customer: ${safe(map[s.customer_id]||"Walk-in Customer")}</p><p>Total: ${money(s.total_amount)} MMK</p><p>Payment: ${safe(s.payment_method||"-")}</p><p>${safe(new Date(s.created_at).toLocaleString())}</p><button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button></div>`).join("")||"<p>No sales recorded yet.</p>";
+ const {data,error}=await db.from("sales").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+
+ if(error){msg(error.message);return;}
+
+ const ids=[...new Set((data||[]).map(s=>s.customer_id).filter(Boolean))];
+ let map={};
+
+ if(ids.length){
+  const {data:cs}=await db.from("customers").select("id,name").eq("shop_id",currentShop.id).in("id",ids);
+  (cs||[]).forEach(c=>map[c.id]=c.name);
+ }
+
+ document.getElementById("salesList").innerHTML=(data||[]).map(s=>`
+ <div class="item">
+ <b>Invoice: ${safe(s.invoice_number||"-")}</b>
+ <p>Customer: ${safe(map[s.customer_id]||"Walk-in Customer")}</p>
+ <p>Total: ${money(s.total_amount)} MMK</p>
+ <p>Payment: ${safe(s.payment_method||"-")}</p>
+ <p>${safe(new Date(s.created_at).toLocaleString())}</p>
+ <button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button>
+ </div>`).join("")||"<p>No sales recorded yet.</p>";
 }
 
 /* EXPENSES AND REPORTS */
+
 async function saveExpense(){
- const description=document.getElementById("expenseName").value.trim(),amount=Number(document.getElementById("expenseAmount").value||0);
+ if(!canAccess("expenses"))return;
+
+ const description=document.getElementById("expenseName").value.trim();
+ const amount=Number(document.getElementById("expenseAmount").value||0);
+
  if(!description||amount<=0){msg("Description နဲ့ Amount မှန်ကန်စွာဖြည့်ပါ");return;}
- const {error}=await db.from("expenses").insert({shop_id:currentShop.id,description,amount,created_by:user.id});
- if(error){msg(error.message);return;}document.getElementById("expenseName").value="";document.getElementById("expenseAmount").value="";await loadExpenses();msg("Expense saved");
+
+ const {error}=await db.from("expenses").insert({
+  shop_id:currentShop.id,
+  description,
+  amount,
+  created_by:user.id
+ });
+
+ if(error){msg(error.message);return;}
+
+ document.getElementById("expenseName").value="";
+ document.getElementById("expenseAmount").value="";
+
+ await loadExpenses();
+ msg("Expense saved");
 }
+
 async function loadExpenses(){
- const {data,error}=await db.from("expenses").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});if(error){msg(error.message);return;}
- document.getElementById("expenseList").innerHTML=(data||[]).map(e=>`<div class="item"><b>${safe(e.description)}</b><h3>${money(e.amount)} MMK</h3><p>${safe(new Date(e.created_at).toLocaleString())}</p></div>`).join("")||"<p>No expenses yet.</p>";
+ const {data,error}=await db.from("expenses").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+
+ if(error){msg(error.message);return;}
+
+ document.getElementById("expenseList").innerHTML=(data||[]).map(e=>`
+ <div class="item">
+ <b>${safe(e.description)}</b>
+ <h3>${money(e.amount)} MMK</h3>
+ <p>${safe(new Date(e.created_at).toLocaleString())}</p>
+ </div>`).join("")||"<p>No expenses yet.</p>";
 }
+
 async function loadReports(){
- const [s,e]=await Promise.all([db.from("sales").select("total_amount").eq("shop_id",currentShop.id),db.from("expenses").select("amount").eq("shop_id",currentShop.id)]);
- if(s.error){msg(s.error.message);return;}if(e.error){msg(e.error.message);return;}
- const revenue=(s.data||[]).reduce((a,x)=>a+Number(x.total_amount||0),0),expenses=(e.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);
- document.getElementById("reportData").innerHTML=`<div class="stat">Total Sales<strong>${money(revenue)} MMK</strong></div><div class="stat">Total Expenses<strong>${money(expenses)} MMK</strong></div><div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div><p class="small">Balance = Sales minus recorded expenses. Product purchase costs are not included yet.</p>`;
+ const [s,e]=await Promise.all([
+  db.from("sales").select("total_amount").eq("shop_id",currentShop.id),
+  db.from("expenses").select("amount").eq("shop_id",currentShop.id)
+ ]);
+
+ if(s.error){msg(s.error.message);return;}
+ if(e.error){msg(e.error.message);return;}
+
+ const revenue=(s.data||[]).reduce((a,x)=>a+Number(x.total_amount||0),0);
+ const expenses=(e.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);
+
+ document.getElementById("reportData").innerHTML=`
+ <div class="stat">Total Sales<strong>${money(revenue)} MMK</strong></div>
+ <div class="stat">Total Expenses<strong>${money(expenses)} MMK</strong></div>
+ <div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div>
+ <p class="small">Balance = Sales minus recorded expenses. Product purchase costs are not included yet.</p>`;
 }
+
 async function checkSession(){
- const {data,error}=await db.auth.getSession();if(error){msg(error.message);return;}if(data.session){user=data.session.user;await startApp();}
+ const {data,error}=await db.auth.getSession();
+
+ if(error){msg(error.message);return;}
+
+ if(data.session){
+  user=data.session.user;
+  await startApp();
+ }
 }
+
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){user=null;currentShop=null;cart=[];document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden");}
+ if(event==="SIGNED_OUT"){
+  user=null;
+  currentShop=null;
+  currentRole=null;
+  cart=[];
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+ }
 });
+
 checkSession();
 </script>
 </body>
