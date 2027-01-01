@@ -16,7 +16,7 @@
  --bg:#050b16;
  --card:rgba(20,35,60,.78);
  --card2:#101e35;
- --blue:#3b82f6;
+ --blue:#2563eb;
  --cyan:#06b6d4;
  --green:#10b981;
  --amber:#f59e0b;
@@ -39,10 +39,10 @@ body{
 }
 .container{
  width:100%;
- max-width:410px;
+ max-width:650px;
  min-height:calc(100vh - 40px);
  margin:auto;
- padding:20px 15px;
+ padding:22px 18px;
  border:1px solid rgba(148,163,184,.2);
  border-radius:30px;
  background:rgba(10,20,38,.88);
@@ -52,38 +52,38 @@ body{
 }
 .brand-header{
  text-align:center;
- padding:8px 0 18px;
+ padding:12px 0 22px;
 }
 .logo-mark{
- width:58px;
- height:58px;
+ width:65px;
+ height:65px;
  margin:0 auto 12px;
  display:flex;
  align-items:center;
  justify-content:center;
- border-radius:19px;
+ border-radius:21px;
  background:linear-gradient(135deg,#2563eb,#06b6d4);
  color:white;
- font-size:31px;
+ font-size:35px;
  font-weight:900;
- box-shadow:0 8px 28px rgba(37,99,235,.35);
+ box-shadow:0 8px 30px rgba(37,99,235,.45);
 }
 h1{
  margin:5px 0;
  text-align:center;
- font-size:32px;
+ font-size:34px;
  font-weight:900;
- letter-spacing:3px;
+ letter-spacing:4px;
  background:linear-gradient(90deg,#60a5fa,#22d3ee);
  -webkit-background-clip:text;
  -webkit-text-fill-color:transparent;
 }
 .brand-sub{
  color:#94a3b8;
- font-size:12px;
- letter-spacing:1.5px;
+ font-size:11px;
+ letter-spacing:2px;
 }
-h2{color:#60a5fa;font-size:20px}
+h2{color:#60a5fa;font-size:21px;margin-top:5px}
 h3{color:#e2e8f0}
 p{line-height:1.5}
 .card{
@@ -91,11 +91,72 @@ p{line-height:1.5}
  border:1px solid var(--border);
  backdrop-filter:blur(18px);
  -webkit-backdrop-filter:blur(18px);
- padding:19px;
+ padding:21px;
  border-radius:21px;
  margin:14px 0;
  box-shadow:0 12px 35px rgba(0,0,0,.22);
 }
+.login-card{
+ max-width:460px;
+ margin:20px auto;
+ padding:25px;
+ border:1px solid rgba(6,182,212,.3);
+ box-shadow:0 15px 45px rgba(0,0,0,.3),0 0 25px rgba(6,182,212,.07);
+}
+.login-status{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ padding:8px 14px;
+ width:max-content;
+ margin:0 auto 20px;
+ border-radius:30px;
+ background:rgba(239,68,68,.1);
+ border:1px solid rgba(239,68,68,.25);
+ color:#fca5a5;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+.status-dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#ef4444;
+ box-shadow:0 0 10px #ef4444;
+}
+.input-group{
+ position:relative;
+ margin:12px 0;
+}
+.input-icon{
+ position:absolute;
+ left:15px;
+ top:50%;
+ transform:translateY(-50%);
+ font-size:17px;
+ color:#67e8f9;
+ pointer-events:none;
+}
+.input-group input{
+ padding-left:45px;
+ padding-right:45px;
+ margin:0;
+}
+.password-toggle{
+ position:absolute;
+ right:8px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:transparent;
+ padding:8px;
+ margin:0;
+ font-size:17px;
+ color:#94a3b8;
+}
+.password-toggle:hover{background:transparent}
 input,select,textarea{
  width:100%;
  padding:14px;
@@ -126,10 +187,20 @@ button{
  transition:.2s;
 }
 button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.secondary{background:linear-gradient(135deg,#334155,#1e293b)}
 button.danger{background:linear-gradient(135deg,#dc2626,#991b1b)}
 button.green{background:linear-gradient(135deg,#059669,#047857)}
 button.full{width:100%}
+.login-button{
+ margin-top:16px;
+ padding:16px;
+ font-size:15px;
+ letter-spacing:1px;
+ background:linear-gradient(110deg,#2563eb,#0891b2);
+ border:1px solid rgba(103,232,249,.45);
+ box-shadow:0 8px 25px rgba(37,99,235,.3),0 0 18px rgba(6,182,212,.13);
+}
 .menu{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -137,14 +208,15 @@ button.full{width:100%}
  margin-top:18px;
 }
 .menu button{
- min-height:105px;
- padding:13px 8px;
+ min-height:115px;
+ padding:15px 8px;
  background:linear-gradient(145deg,#192f50,#0d1e35);
  border:1px solid rgba(96,165,250,.2);
  border-radius:19px;
  box-shadow:0 7px 20px rgba(0,0,0,.2);
  font-size:13px;
  font-weight:700;
+ line-height:1.7;
 }
 .menu button[data-page="newSale"]{
  background:linear-gradient(135deg,#2563eb,#0891b2);
@@ -208,6 +280,29 @@ label{
  margin-top:10px;
  font-size:14px;
 }
+.shop-open-button{
+ padding:17px;
+ font-size:16px;
+ letter-spacing:1px;
+ box-shadow:0 8px 25px rgba(16,185,129,.18);
+}
+.dashboard-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.role-badge{
+ display:inline-block;
+ padding:7px 12px;
+ border-radius:20px;
+ background:rgba(6,182,212,.12);
+ border:1px solid rgba(6,182,212,.25);
+ color:#67e8f9;
+ font-size:11px;
+ font-weight:bold;
+}
 #receiptArea{
  background:white;
  color:#111827;
@@ -226,16 +321,17 @@ label{
 .receiptTotal{text-align:right;font-size:19px;font-weight:bold;border-top:2px solid #222;padding-top:12px;margin-top:12px}
 .receiptFooter{text-align:center;font-size:12px;margin-top:25px}
 .receiptButtons{max-width:420px;margin:auto}
-@media(max-width:430px){
+@media(max-width:600px){
  body{padding:10px 7px}
  .container{
   min-height:calc(100vh - 20px);
   padding:16px 12px;
   border-radius:25px;
  }
- .card{padding:15px}
+ .card{padding:16px}
  .menu{gap:9px}
- .menu button{font-size:12px;min-height:92px}
+ .menu button{font-size:12px;min-height:95px}
+ h1{font-size:30px}
 }
 @media print{
  body{background:white!important;padding:0!important;color:black!important}
@@ -259,204 +355,227 @@ label{
 
 <div id="message"></div>
 
-<div id="login" class="card">
-<h2>🔐 Admin Login</h2>
-<p class="small">Sign in to manage your business.</p>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button class="full" onclick="login()">LOGIN</button>
+<div id="login" class="card login-card">
+ <div class="login-status">
+  <span class="status-dot"></span>
+  LOGGED OUT
+ </div>
+
+ <h2 style="text-align:center">🔐 Admin Login</h2>
+ <p class="small" style="text-align:center">Sign in to manage your business.</p>
+
+ <label>Email Address</label>
+ <div class="input-group">
+  <span class="input-icon">✉</span>
+  <input id="email" type="email" placeholder="Enter your email" autocomplete="username">
+ </div>
+
+ <label>Password</label>
+ <div class="input-group">
+  <span class="input-icon">🔒</span>
+  <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <button type="button" class="password-toggle" onclick="togglePassword()" id="passwordToggle">👁</button>
+ </div>
+
+ <button class="full login-button" onclick="login()">LOGIN →</button>
+ <p class="small" style="text-align:center;margin-top:18px">Secure Business Access</p>
 </div>
 
 <div id="app" class="hidden">
 
-<div class="card">
-<h2 id="shopTitle">My Shops</h2>
-<select id="shopSelect"></select>
-<button class="full green" onclick="openShop()">OPEN SHOP</button>
-<button id="shopManagementButton" class="full secondary" onclick="showPage('shops')">🏪 MY SHOPS / REGISTER SHOP</button>
-<button class="full secondary" onclick="logout()">LOGOUT</button>
+<div class="card" id="shopSelectorCard">
+ <h2 id="shopTitle">🏪 My Shops</h2>
+ <p class="small">Select a shop to continue.</p>
+ <select id="shopSelect"></select>
+ <button class="full green shop-open-button" onclick="openShop()">OPEN SHOP →</button>
+ <button id="shopManagementButton" class="full secondary" onclick="showPage('shops')">🏪 MY SHOPS / REGISTER SHOP</button>
+ <button class="full secondary" onclick="logout()">↪ LOGOUT</button>
 </div>
 
 <div id="home" class="hidden">
-<div class="card">
-<h2>Dashboard</h2>
-<p id="welcome"></p>
-<div class="menu">
-<button data-page="newSale" onclick="showPage('newSale')">🛒<br>NEW SALE</button>
-<button data-page="products" onclick="showPage('products')">📦<br>PRODUCTS</button>
-<button data-page="stock" onclick="showPage('stock')">📊<br>STOCK</button>
-<button data-page="customers" onclick="showPage('customers')">👥<br>CUSTOMERS</button>
-<button data-page="sales" onclick="showPage('sales')">🧾<br>SALES HISTORY</button>
-<button data-page="expenses" onclick="showPage('expenses')">💰<br>EXPENSES</button>
-<button data-page="reports" onclick="showPage('reports')">📈<br>REPORTS</button>
-<button data-page="shops" onclick="showPage('shops')">🏪<br>MY SHOPS</button>
-<button data-page="staff" onclick="showPage('staff')">👨‍💼 STAFF MANAGEMENT</button>
-</div>
-</div>
+ <div class="card">
+  <div class="dashboard-heading">
+   <h2>Dashboard</h2>
+   <span id="roleBadge" class="role-badge">OWNER</span>
+  </div>
+  <p id="welcome" class="small"></p>
+
+  <div class="menu">
+   <button data-page="newSale" onclick="showPage('newSale')">🛒<br>NEW SALE</button>
+   <button data-page="products" onclick="showPage('products')">📦<br>PRODUCTS</button>
+   <button data-page="stock" onclick="showPage('stock')">📊<br>STOCK</button>
+   <button data-page="customers" onclick="showPage('customers')">👥<br>CUSTOMERS</button>
+   <button data-page="sales" onclick="showPage('sales')">🧾<br>SALES HISTORY</button>
+   <button data-page="expenses" onclick="showPage('expenses')">💰<br>EXPENSES</button>
+   <button data-page="reports" onclick="showPage('reports')">📈<br>REPORTS</button>
+   <button data-page="shops" onclick="showPage('shops')">🏪<br>MY SHOPS</button>
+   <button data-page="staff" onclick="showPage('staff')">👨‍💼 STAFF MANAGEMENT</button>
+  </div>
+ </div>
 </div>
 
 <div id="shops" class="hidden">
-<div class="card">
-<h2>Register New Shop</h2>
-<input id="shopName" placeholder="Shop Name">
-<input id="shopPhone" placeholder="Phone Number">
-<input id="shopAddress" placeholder="Shop Address">
-<button class="full" onclick="createShop()">CREATE SHOP</button>
-</div>
-<div class="card">
-<h2>My Shop List</h2>
-<div id="shopList"></div>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
+ <div class="card">
+  <h2>🏪 Register New Shop</h2>
+  <input id="shopName" placeholder="Shop Name">
+  <input id="shopPhone" placeholder="Phone Number">
+  <input id="shopAddress" placeholder="Shop Address">
+  <button class="full" onclick="createShop()">CREATE SHOP</button>
+ </div>
+ <div class="card">
+  <h2>My Shop List</h2>
+  <div id="shopList"></div>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">← BACK TO DASHBOARD</button>
 </div>
 
 <div id="staff" class="hidden">
-<div class="card">
-<h2>👨‍💼 Staff Management</h2>
-<h3>Invite Staff</h3>
-<input id="staffEmail" type="email" placeholder="Staff Email">
-<select id="staffRole">
-<option value="manager">Manager</option>
-<option value="cashier">Cashier</option>
-</select>
-<button class="full green" onclick="inviteStaff()">INVITE STAFF</button>
-</div>
-<div class="card">
-<h2>Staff List</h2>
-<div id="staffList"></div>
-<button class="full secondary" onclick="loadStaff()">🔄 REFRESH</button>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
+ <div class="card">
+  <h2>👨‍💼 Staff Management</h2>
+  <h3>Invite Staff</h3>
+  <input id="staffEmail" type="email" placeholder="Staff Email">
+  <select id="staffRole">
+   <option value="manager">Manager</option>
+   <option value="cashier">Cashier</option>
+  </select>
+  <button class="full green" onclick="inviteStaff()">INVITE STAFF</button>
+ </div>
+ <div class="card">
+  <h2>Staff List</h2>
+  <div id="staffList"></div>
+  <button class="full secondary" onclick="loadStaff()">🔄 REFRESH</button>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">BACK TO DASHBOARD</button>
 </div>
 
 <div id="customers" class="hidden">
-<div class="card">
-<h2>👥 Customer Management</h2>
-<input id="cname" placeholder="Customer Name">
-<input id="cphone" placeholder="Phone Number">
-<textarea id="caddress" placeholder="Address"></textarea>
-<textarea id="cnotes" placeholder="Notes"></textarea>
-<button class="full green" onclick="saveCustomer()">SAVE CUSTOMER</button>
-<button class="full secondary" onclick="cancelCustomerEdit()">CANCEL / CLEAR</button>
-<input id="customerSearch" placeholder="Search customer..." oninput="renderCustomers()">
-</div>
-<div class="card">
-<h2>Customer List</h2>
-<div id="customerList"></div>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <div class="card">
+  <h2>👥 Customer Management</h2>
+  <input id="cname" placeholder="Customer Name">
+  <input id="cphone" placeholder="Phone Number">
+  <textarea id="caddress" placeholder="Address"></textarea>
+  <textarea id="cnotes" placeholder="Notes"></textarea>
+  <button class="full green" onclick="saveCustomer()">SAVE CUSTOMER</button>
+  <button class="full secondary" onclick="cancelCustomerEdit()">CANCEL / CLEAR</button>
+  <input id="customerSearch" placeholder="Search customer..." oninput="renderCustomers()">
+ </div>
+ <div class="card">
+  <h2>Customer List</h2>
+  <div id="customerList"></div>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="newSale" class="hidden">
-<div class="card">
-<h2>🛒 New Sale</h2>
-<label>Select Customer (Optional)</label>
-<select id="saleCustomer">
-<option value="">Loading customers...</option>
-</select>
-<p class="small">Customer မရွေးလည်း အရောင်းလုပ်နိုင်ပါတယ်။</p>
-<label>Select Product</label>
-<select id="saleProduct">
-<option value="">Loading products...</option>
-</select>
-<label>Quantity</label>
-<input id="saleQty" type="number" min="1" value="1">
-<button class="full" onclick="addToCart()">ADD TO CART</button>
-</div>
-<div class="card">
-<h2>Shopping Cart</h2>
-<div id="cartList"></div>
-<div class="total" id="cartTotal">0 MMK</div>
-<label>Payment Method</label>
-<select id="paymentMethod">
-<option value="Cash">Cash</option>
-<option value="KPay">KPay</option>
-<option value="WavePay">WavePay</option>
-</select>
-<button class="full green" onclick="confirmSale()">CONFIRM SALE</button>
-<button class="full danger" onclick="clearCart()">CLEAR CART</button>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <div class="card">
+  <h2>🛒 New Sale</h2>
+  <label>Select Customer (Optional)</label>
+  <select id="saleCustomer">
+   <option value="">Loading customers...</option>
+  </select>
+  <p class="small">Customer မရွေးလည်း အရောင်းလုပ်နိုင်ပါတယ်။</p>
+  <label>Select Product</label>
+  <select id="saleProduct">
+   <option value="">Loading products...</option>
+  </select>
+  <label>Quantity</label>
+  <input id="saleQty" type="number" min="1" value="1">
+  <button class="full" onclick="addToCart()">ADD TO CART</button>
+ </div>
+ <div class="card">
+  <h2>Shopping Cart</h2>
+  <div id="cartList"></div>
+  <div class="total" id="cartTotal">0 MMK</div>
+  <label>Payment Method</label>
+  <select id="paymentMethod">
+   <option value="Cash">Cash</option>
+   <option value="KPay">KPay</option>
+   <option value="WavePay">WavePay</option>
+  </select>
+  <button class="full green" onclick="confirmSale()">CONFIRM SALE</button>
+  <button class="full danger" onclick="clearCart()">CLEAR CART</button>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="products" class="hidden">
-<div class="card">
-<h2>Products Management</h2>
-<input id="pname" placeholder="Product Name">
-<input id="pcategory" placeholder="Category">
-<input id="pcost" type="number" placeholder="Purchase Price">
-<input id="psell" type="number" placeholder="Selling Price">
-<input id="pstock" type="number" placeholder="Stock Quantity">
-<button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
-<button class="full secondary" onclick="cancelEdit()">CANCEL EDIT</button>
-</div>
-<div class="card">
-<h2>Product List</h2>
-<div id="productList"></div>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <div class="card">
+  <h2>Products Management</h2>
+  <input id="pname" placeholder="Product Name">
+  <input id="pcategory" placeholder="Category">
+  <input id="pcost" type="number" placeholder="Purchase Price">
+  <input id="psell" type="number" placeholder="Selling Price">
+  <input id="pstock" type="number" placeholder="Stock Quantity">
+  <button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
+  <button class="full secondary" onclick="cancelEdit()">CANCEL EDIT</button>
+ </div>
+ <div class="card">
+  <h2>Product List</h2>
+  <div id="productList"></div>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="stock" class="hidden card">
-<h2>Stock Management</h2>
-<div id="stockList"></div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <h2>Stock Management</h2>
+ <div id="stockList"></div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="sales" class="hidden card">
-<h2>Sales History</h2>
-<div id="salesList"></div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <h2>Sales History</h2>
+ <div id="salesList"></div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="receiptPage" class="hidden">
-<div id="receiptArea">
-<div class="receiptHeader">
-<h2 id="rShopName">KHT POS</h2>
-<div id="rShopAddress"></div>
-<div id="rShopPhone"></div>
-<p>SALES RECEIPT</p>
-</div>
-<div class="receiptMeta">
-<div>Invoice: <b id="rInvoice"></b></div>
-<div>Date: <span id="rDate"></span></div>
-<div>Customer: <b id="rCustomer"></b></div>
-<div>Payment: <b id="rPayment"></b></div>
-</div>
-<table class="receiptTable">
-<thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
-<tbody id="rItems"></tbody>
-</table>
-<div class="receiptTotal">TOTAL: <span id="rTotal"></span> MMK</div>
-<div class="receiptFooter">
-<p>Thank you for your purchase!</p>
-<p>Powered by KHT POS</p>
-</div>
-</div>
-<div class="receiptButtons">
-<button class="full green" onclick="window.print()">🖨 PRINT / SAVE PDF</button>
-<button class="full secondary" onclick="backFromReceipt()">BACK</button>
-</div>
+ <div id="receiptArea">
+  <div class="receiptHeader">
+   <h2 id="rShopName">KHT POS</h2>
+   <div id="rShopAddress"></div>
+   <div id="rShopPhone"></div>
+   <p>SALES RECEIPT</p>
+  </div>
+  <div class="receiptMeta">
+   <div>Invoice: <b id="rInvoice"></b></div>
+   <div>Date: <span id="rDate"></span></div>
+   <div>Customer: <b id="rCustomer"></b></div>
+   <div>Payment: <b id="rPayment"></b></div>
+  </div>
+  <table class="receiptTable">
+   <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+   <tbody id="rItems"></tbody>
+  </table>
+  <div class="receiptTotal">TOTAL: <span id="rTotal"></span> MMK</div>
+  <div class="receiptFooter">
+   <p>Thank you for your purchase!</p>
+   <p>Powered by KHT POS</p>
+  </div>
+ </div>
+ <div class="receiptButtons">
+  <button class="full green" onclick="window.print()">🖨 PRINT / SAVE PDF</button>
+  <button class="full secondary" onclick="backFromReceipt()">BACK</button>
+ </div>
 </div>
 
 <div id="expenses" class="hidden">
-<div class="card">
-<h2>Add Expense</h2>
-<input id="expenseName" placeholder="Expense Description">
-<input id="expenseAmount" type="number" placeholder="Amount">
-<button class="full" onclick="saveExpense()">SAVE EXPENSE</button>
-</div>
-<div class="card">
-<h2>Expense History</h2>
-<div id="expenseList"></div>
-</div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <div class="card">
+  <h2>Add Expense</h2>
+  <input id="expenseName" placeholder="Expense Description">
+  <input id="expenseAmount" type="number" placeholder="Amount">
+  <button class="full" onclick="saveExpense()">SAVE EXPENSE</button>
+ </div>
+ <div class="card">
+  <h2>Expense History</h2>
+  <div id="expenseList"></div>
+ </div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 <div id="reports" class="hidden card">
-<h2>Business Reports</h2>
-<div id="reportData"></div>
-<button class="full secondary" onclick="showPage('home')">BACK</button>
+ <h2>Business Reports</h2>
+ <div id="reportData"></div>
+ <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
 </div>
@@ -480,6 +599,19 @@ function msg(text){
  document.getElementById("message").textContent=text||"";
 }
 
+function togglePassword(){
+ const input=document.getElementById("password");
+ const button=document.getElementById("passwordToggle");
+
+ if(input.type==="password"){
+  input.type="text";
+  button.textContent="🙈";
+ }else{
+  input.type="password";
+  button.textContent="👁";
+ }
+}
+
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -498,6 +630,7 @@ function applyPermissions(){
   button.classList.toggle("hidden",!canAccess(page));
  });
  document.getElementById("shopManagementButton").classList.toggle("hidden",currentRole!=="owner");
+ document.getElementById("roleBadge").textContent=(currentRole||"").toUpperCase();
 }
 
 async function login(){
@@ -511,15 +644,24 @@ async function login(){
 
  msg("Logging in...");
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+ const button=document.querySelector(".login-button");
+ button.disabled=true;
 
- if(error){
-  msg(error.message);
-  return;
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){
+   msg(error.message);
+   return;
+  }
+
+  user=data.user;
+  await startApp();
+ }catch(error){
+  msg("Login error: "+error.message);
+ }finally{
+  button.disabled=false;
  }
-
- user=data.user;
- await startApp();
 }
 
 async function logout(){
@@ -534,6 +676,9 @@ async function logout(){
 
  document.getElementById("app").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
+ document.getElementById("password").value="";
+ document.getElementById("password").type="password";
+ document.getElementById("passwordToggle").textContent="👁";
 
  msg("Logged out");
 }
@@ -643,12 +788,12 @@ async function openShop(){
 }
 
 async function showPage(page){
- if(!currentShop&&page!=="shops"){
+ if(page!=="shops"&&page!=="home"&&!currentShop){
   msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ");
   return;
  }
 
- if(page!=="shops"&&!canAccess(page)){
+ if(page!=="shops"&&page!=="home"&&!canAccess(page)){
   msg("ဒီလုပ်ဆောင်ချက်ကို အသုံးပြုခွင့်မရှိပါ");
   return;
  }
@@ -658,7 +803,9 @@ async function showPage(page){
   return;
  }
 
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>{
+ const pages=["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"];
+
+ pages.forEach(p=>{
   document.getElementById(p).classList.add("hidden");
  });
 
@@ -666,10 +813,7 @@ async function showPage(page){
  msg("");
 
  if(page==="newSale"){
-  await Promise.all([
-   loadSaleProducts(),
-   loadSaleCustomers()
-  ]);
+  await Promise.all([loadSaleProducts(),loadSaleCustomers()]);
  }
 
  if(page==="products")await loadProducts();
