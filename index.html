@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KHT POS</title>
-<meta name="theme-color" content="#0b1b35">
+<meta name="theme-color" content="#080f20">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KHT POS">
@@ -13,9 +13,9 @@
 
 <style>
 :root{
- --bg:#070d18;
- --card:rgba(18,30,52,.78);
- --card2:#101d33;
+ --bg:#050b16;
+ --card:rgba(20,35,60,.78);
+ --card2:#101e35;
  --blue:#3b82f6;
  --cyan:#06b6d4;
  --green:#10b981;
@@ -23,52 +23,88 @@
  --red:#ef4444;
  --text:#f1f5f9;
  --muted:#94a3b8;
- --border:rgba(148,163,184,.16);
+ --border:rgba(148,163,184,.17);
 }
 *{box-sizing:border-box}
 body{
  margin:0;
  min-height:100vh;
  background:
- radial-gradient(circle at 10% 0%,rgba(37,99,235,.18),transparent 35%),
- radial-gradient(circle at 90% 20%,rgba(6,182,212,.12),transparent 35%),
- var(--bg);
+ radial-gradient(circle at 10% 0%,rgba(37,99,235,.25),transparent 35%),
+ radial-gradient(circle at 90% 20%,rgba(6,182,212,.15),transparent 35%),
+ #050b16;
  color:var(--text);
  font-family:Arial,sans-serif;
- padding:16px;
+ padding:20px 12px;
 }
-.container{max-width:750px;margin:auto}
+.container{
+ width:100%;
+ max-width:410px;
+ min-height:calc(100vh - 40px);
+ margin:auto;
+ padding:20px 15px;
+ border:1px solid rgba(148,163,184,.2);
+ border-radius:30px;
+ background:rgba(10,20,38,.88);
+ box-shadow:0 25px 80px rgba(0,0,0,.5);
+ backdrop-filter:blur(20px);
+ -webkit-backdrop-filter:blur(20px);
+}
+.brand-header{
+ text-align:center;
+ padding:8px 0 18px;
+}
+.logo-mark{
+ width:58px;
+ height:58px;
+ margin:0 auto 12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:19px;
+ background:linear-gradient(135deg,#2563eb,#06b6d4);
+ color:white;
+ font-size:31px;
+ font-weight:900;
+ box-shadow:0 8px 28px rgba(37,99,235,.35);
+}
 h1{
+ margin:5px 0;
  text-align:center;
  font-size:32px;
  font-weight:900;
- letter-spacing:2px;
+ letter-spacing:3px;
  background:linear-gradient(90deg,#60a5fa,#22d3ee);
  -webkit-background-clip:text;
  -webkit-text-fill-color:transparent;
 }
-h2{color:#60a5fa;font-size:21px}
+.brand-sub{
+ color:#94a3b8;
+ font-size:12px;
+ letter-spacing:1.5px;
+}
+h2{color:#60a5fa;font-size:20px}
 h3{color:#e2e8f0}
 p{line-height:1.5}
 .card{
- background:var(--card);
+ background:linear-gradient(145deg,rgba(25,43,72,.85),rgba(12,24,43,.92));
  border:1px solid var(--border);
  backdrop-filter:blur(18px);
  -webkit-backdrop-filter:blur(18px);
- padding:20px;
- border-radius:20px;
- margin:16px 0;
- box-shadow:0 12px 35px rgba(0,0,0,.2);
+ padding:19px;
+ border-radius:21px;
+ margin:14px 0;
+ box-shadow:0 12px 35px rgba(0,0,0,.22);
 }
 input,select,textarea{
  width:100%;
  padding:14px;
  margin:8px 0;
- border-radius:12px;
+ border-radius:13px;
  border:1px solid #334155;
- background:#0b1629;
+ background:#091529;
  color:white;
- font-size:16px;
+ font-size:15px;
  outline:none;
  transition:.2s;
 }
@@ -80,7 +116,7 @@ textarea{min-height:85px;resize:vertical}
 button{
  padding:14px 16px;
  border:1px solid rgba(255,255,255,.08);
- border-radius:12px;
+ border-radius:13px;
  background:linear-gradient(135deg,#2563eb,#1d4ed8);
  color:white;
  font-size:14px;
@@ -90,36 +126,46 @@ button{
  transition:.2s;
 }
 button:active{transform:scale(.97)}
-button.secondary{background:#26364f}
+button.secondary{background:linear-gradient(135deg,#334155,#1e293b)}
 button.danger{background:linear-gradient(135deg,#dc2626,#991b1b)}
 button.green{background:linear-gradient(135deg,#059669,#047857)}
 button.full{width:100%}
 .menu{
  display:grid;
- grid-template-columns:1fr 1fr;
+ grid-template-columns:repeat(2,minmax(0,1fr));
  gap:12px;
  margin-top:18px;
 }
 .menu button{
- min-height:85px;
- padding:12px 8px;
- background:linear-gradient(145deg,#172d50,#10213b);
+ min-height:105px;
+ padding:13px 8px;
+ background:linear-gradient(145deg,#192f50,#0d1e35);
  border:1px solid rgba(96,165,250,.2);
- border-radius:16px;
- box-shadow:0 5px 18px rgba(0,0,0,.15);
- font-size:14px;
+ border-radius:19px;
+ box-shadow:0 7px 20px rgba(0,0,0,.2);
+ font-size:13px;
+ font-weight:700;
+}
+.menu button[data-page="newSale"]{
+ background:linear-gradient(135deg,#2563eb,#0891b2);
+ border:1px solid rgba(125,211,252,.5);
+ box-shadow:0 8px 25px rgba(37,99,235,.25);
+}
+.menu button[data-page="staff"]{
+ grid-column:span 2;
+ min-height:75px;
 }
 .menu button:hover{
  border-color:var(--cyan);
- background:linear-gradient(145deg,#1e40af,#164e63);
+ filter:brightness(1.15);
 }
 .hidden{display:none!important}
 .item{
- background:var(--card2);
+ background:rgba(15,30,52,.9);
  border:1px solid var(--border);
  padding:16px;
  margin:12px 0;
- border-radius:15px;
+ border-radius:16px;
  overflow-wrap:anywhere;
 }
 .item button{margin-right:5px}
@@ -127,7 +173,7 @@ button.full{width:100%}
  background:linear-gradient(135deg,#142744,#0d1b30);
  border:1px solid var(--border);
  padding:18px;
- border-radius:15px;
+ border-radius:16px;
  margin:10px 0;
 }
 .stat strong{
@@ -142,17 +188,18 @@ button.full{width:100%}
  padding:12px;
  margin:8px 0;
  overflow-wrap:anywhere;
- font-size:14px;
+ font-size:13px;
 }
 .small{color:var(--muted);font-size:13px}
 .total{
- font-size:26px;
+ font-size:25px;
  color:#34d399;
  font-weight:bold;
  text-align:center;
  padding:18px;
  background:rgba(16,185,129,.08);
- border-radius:14px;
+ border:1px solid rgba(16,185,129,.15);
+ border-radius:15px;
  margin:12px 0;
 }
 label{
@@ -179,11 +226,16 @@ label{
 .receiptTotal{text-align:right;font-size:19px;font-weight:bold;border-top:2px solid #222;padding-top:12px;margin-top:12px}
 .receiptFooter{text-align:center;font-size:12px;margin-top:25px}
 .receiptButtons{max-width:420px;margin:auto}
-@media(max-width:380px){
- body{padding:10px}
+@media(max-width:430px){
+ body{padding:10px 7px}
+ .container{
+  min-height:calc(100vh - 20px);
+  padding:16px 12px;
+  border-radius:25px;
+ }
  .card{padding:15px}
- .menu{gap:8px}
- .menu button{font-size:12px;min-height:75px}
+ .menu{gap:9px}
+ .menu button{font-size:12px;min-height:92px}
 }
 @media print{
  body{background:white!important;padding:0!important;color:black!important}
@@ -198,23 +250,30 @@ label{
 
 <body>
 <div class="container">
-<h1>KHT POS</h1>
-<p style="text-align:center">Professional Business Management</p>
+
+<header class="brand-header">
+ <div class="logo-mark">K</div>
+ <h1>KHT POS</h1>
+ <div class="brand-sub">PROFESSIONAL BUSINESS MANAGEMENT</div>
+</header>
+
 <div id="message"></div>
 
 <div id="login" class="card">
-<h2>Admin Login</h2>
+<h2>🔐 Admin Login</h2>
+<p class="small">Sign in to manage your business.</p>
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
 <button class="full" onclick="login()">LOGIN</button>
 </div>
 
 <div id="app" class="hidden">
+
 <div class="card">
 <h2 id="shopTitle">My Shops</h2>
 <select id="shopSelect"></select>
 <button class="full green" onclick="openShop()">OPEN SHOP</button>
-<button id="shopManagementButton" class="full secondary" onclick="showPage('shops')">MY SHOPS / REGISTER SHOP</button>
+<button id="shopManagementButton" class="full secondary" onclick="showPage('shops')">🏪 MY SHOPS / REGISTER SHOP</button>
 <button class="full secondary" onclick="logout()">LOGOUT</button>
 </div>
 
@@ -223,15 +282,15 @@ label{
 <h2>Dashboard</h2>
 <p id="welcome"></p>
 <div class="menu">
-<button data-page="newSale" onclick="showPage('newSale')">🛒 NEW SALE</button>
-<button data-page="products" onclick="showPage('products')">📦 Products</button>
-<button data-page="stock" onclick="showPage('stock')">📊 Stock</button>
-<button data-page="customers" onclick="showPage('customers')">👥 Customers</button>
-<button data-page="sales" onclick="showPage('sales')">🧾 Sales History</button>
-<button data-page="expenses" onclick="showPage('expenses')">💰 Expenses</button>
-<button data-page="reports" onclick="showPage('reports')">📈 Reports</button>
-<button data-page="shops" onclick="showPage('shops')">🏪 My Shops</button>
-<button data-page="staff" onclick="showPage('staff')">👨‍💼 Staff Management</button>
+<button data-page="newSale" onclick="showPage('newSale')">🛒<br>NEW SALE</button>
+<button data-page="products" onclick="showPage('products')">📦<br>PRODUCTS</button>
+<button data-page="stock" onclick="showPage('stock')">📊<br>STOCK</button>
+<button data-page="customers" onclick="showPage('customers')">👥<br>CUSTOMERS</button>
+<button data-page="sales" onclick="showPage('sales')">🧾<br>SALES HISTORY</button>
+<button data-page="expenses" onclick="showPage('expenses')">💰<br>EXPENSES</button>
+<button data-page="reports" onclick="showPage('reports')">📈<br>REPORTS</button>
+<button data-page="shops" onclick="showPage('shops')">🏪<br>MY SHOPS</button>
+<button data-page="staff" onclick="showPage('staff')">👨‍💼 STAFF MANAGEMENT</button>
 </div>
 </div>
 </div>
@@ -399,6 +458,7 @@ label{
 <div id="reportData"></div>
 <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
+
 </div>
 </div>
 
@@ -911,7 +971,7 @@ async function deleteCustomer(id){
  msg("Customer deleted");
 }
 
-/* NEW SALE CUSTOMER LOADING - UPDATED */
+/* NEW SALE CUSTOMER LOADING */
 
 async function loadSaleCustomers(){
  const select=document.getElementById("saleCustomer");
@@ -962,7 +1022,7 @@ async function loadSaleCustomers(){
  }
 }
 
-/* NEW SALE PRODUCT LOADING - UPDATED */
+/* NEW SALE PRODUCT LOADING */
 
 async function loadSaleProducts(){
  const select=document.getElementById("saleProduct");
