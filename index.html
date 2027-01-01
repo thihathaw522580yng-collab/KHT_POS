@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="KHT POS">
 <link rel="manifest" href="./manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
 :root{
  --bg:#070d18;
  --card:rgba(18,30,52,.78);
@@ -191,9 +193,9 @@ label{
  .receiptButtons{display:none!important}
  @page{size:auto;margin:10mm}
 }
-
-
+</style>
 </head>
+
 <body>
 <div class="container">
 <h1>KHT POS</h1>
@@ -1154,8 +1156,7 @@ async function confirmSale(){
   await openReceipt(data.sale_id,"newSale");
 
  }else{
-  alert("SALE SUCCESSFUL!\nInvoice: "+data.invoice_number);
-  msg("အရောင်းအောင်မြင်ပါသည်။");
+  msg("အရောင်းအောင်မြင်ပါသည်။ Invoice: "+(data?.invoice_number||"-"));
  }
 }
 
