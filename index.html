@@ -645,22 +645,112 @@ async function deleteCustomer(id){
 }
 
 async function loadSaleCustomers(){
- const {data,error}=await db.from("customers").select("id,name,phone").eq("shop_id",currentShop.id).order("name");
-
- if(error){msg("Customer loading error: "+error.message);return;}
-
- customers=data||[];
-
  const select=document.getElementById("saleCustomer");
- select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
+ if(!select)return;
 
- customers.forEach(c=>{
-  const o=document.createElement("option");
-  o.value=c.id;
-  o.textContent=c.name+(c.phone?" - "+c.phone:"");
-  select.appendChild(o);
- });
+ select.innerHTML='<option value="">Loading customers...</option>';
+ select.disabled=true;
+
+ try{
+  if(!currentShop || !currentShop.id){
+   throw new Error("Shop ID မတွေ့ပါ");
+  }
+
+  const {data,error}=await db
+   .from("customers")
+   .select("id,name,phone")
+   .eq("shop_id",currentShop.id)
+   .order("name");
+
+  if(error)throw error;
+
+  customers=data||[];
+  select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
+
+  customers.forEach(c=>{
+   const option=document.createElement("option");
+   option.value=c.id;
+   option.textContent=c.name+(c.phone?" - "+c.phone:"");
+   select.appendChild(option);
+  });
+
+  if(customers.length===0){
+   select.innerHTML='<option value="">Customer မရှိသေးပါ</option>';
+  }
+
+ }catch(error){
+  select.innerHTML='<option value="">Customer Loading Error</option>';
+  msg("Customer Error: "+error.message);
+ }finally{
+  select.disabled=false;
+ }
 }
+
+
+async function loadSaleProducts(){
+ const select=document.getElementById("saleProduct");
+ if(!select)return;
+
+ select.innerHTML='<option value="">Loading products...</option>';
+ select.disabled=true;
+
+ try{
+  if(!currentShop || !currentShop.id){
+   throw new Error("Shop ID မတွေ့ပါ");
+  }
+
+  const {data,error}=await db
+   .from("products")
+   .select("*")
+   .eq("shop_id",currentShop.id)
+   .order("name");
+
+  if(error)throw error;
+
+  productCache=data||[];
+  select.innerHTML="";
+
+  const availableProducts=productCache.filter(
+   p=>Number(p.stock_quantity)>0
+  );
+
+  availableProducts.forEach(p=>{
+   const option=document.createElement("option");
+   option.value=p.id;
+   option.textContent=
+    p.name+" | "+money(p.selling_price)+
+    " MMK | Stock: "+p.stock_quantity;
+   select.appendChild(option);
+  });
+
+  if(availableProducts.length===0){
+   select.innerHTML=
+    '<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';
+  }
+
+  renderCart();
+
+ }catch(error){
+  select.innerHTML='<option value="">Product Loading Error</option>';
+  msg("Product Error: "+error.message);
+ }finally{
+  select.disabled=false;
+ }
+}
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ 
+  
+  
+  
+ 
 
 /* PRODUCTS AND SALES */
 
