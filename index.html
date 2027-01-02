@@ -12,11 +12,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-
 /* ==================================
    KHT POS — PREMIUM DARK UI
    ================================== */
-
 :root {
   --bg: #050b18;
   --cyan: #00d9ff;
@@ -25,8 +23,14 @@
   --border: rgba(74, 166, 255, .25);
 }
 
+* { box-sizing: border-box; }
+
+.hidden { display: none !important; }
+
 html, body {
   min-height: 100%;
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   background:
     radial-gradient(ellipse at 15% 10%, rgba(24, 91, 205, .30), transparent 38%),
     radial-gradient(ellipse at 90% 30%, rgba(0, 190, 255, .17), transparent 35%),
@@ -35,7 +39,6 @@ html, body {
   color: #f3f8ff;
 }
 
-/* Wave and geometric background */
 body::before {
   content: "";
   position: fixed;
@@ -50,17 +53,18 @@ body::before {
 .container {
   position: relative;
   z-index: 1;
-  background: transparent !important;
-  border-color: rgba(71, 160, 255, .16) !important;
-  box-shadow: none !important;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
-/* Brand */
-.brand-header {
-  text-align: center;
-}
+.brand-header { text-align: center; margin-bottom: 16px; }
 
 .logo-mark {
+  width: 64px; height: 64px; line-height: 60px;
+  margin: 0 auto 10px;
+  border-radius: 18px;
+  font-size: 30px;
   background: linear-gradient(145deg, #073d91, #07182f) !important;
   border: 2px solid #00cfff !important;
   box-shadow: 0 0 22px rgba(0, 190, 255, .35);
@@ -68,8 +72,8 @@ body::before {
   font-weight: 900;
 }
 
-.brand-header h1,
-h1 {
+.brand-header h1, h1 {
+  margin: 0;
   background: linear-gradient(90deg, #278aff, #00e5ff);
   -webkit-background-clip: text;
   background-clip: text;
@@ -77,46 +81,60 @@ h1 {
   font-weight: 900;
 }
 
-.brand-sub {
-  color: #9bb9dc !important;
-  letter-spacing: 1px;
+.brand-sub { color: #9bb9dc !important; letter-spacing: 1px; font-size: 12px; margin-top: 4px; }
+
+#message {
+  text-align: center;
+  min-height: 22px;
+  margin-bottom: 12px;
+  color: #7ee8ff;
+  font-size: 14px;
 }
 
-/* Glass cards */
-.card,
-.login-card {
-  background: linear-gradient(
-    145deg,
-    rgba(18, 43, 78, .88),
-    rgba(7, 19, 40, .88)
-  ) !important;
+.card, .login-card {
+  padding: 20px;
+  margin-bottom: 14px;
+  background: linear-gradient(145deg, rgba(18, 43, 78, .88), rgba(7, 19, 40, .88)) !important;
   border: 1px solid rgba(65, 170, 255, .32) !important;
   border-radius: 22px !important;
-  box-shadow:
-    0 12px 35px rgba(0, 0, 0, .25),
-    inset 0 1px rgba(255, 255, 255, .05),
-    0 0 18px rgba(0, 130, 255, .08) !important;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .25), inset 0 1px rgba(255, 255, 255, .05) !important;
 }
 
-/* Status */
+.login-card { max-width: 440px; margin: 0 auto; }
+
 .login-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; font-size: 12px; font-weight: 700;
   background: rgba(255, 174, 0, .13) !important;
   color: #ffc65b !important;
   border: 1px solid rgba(255, 174, 0, .35) !important;
   border-radius: 30px;
 }
 
-.status-dot {
-  background: #ffb52e !important;
-  box-shadow: 0 0 9px #ffb52e;
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffb52e !important; box-shadow: 0 0 9px #ffb52e; }
+
+label { display: block; margin: 12px 0 6px; color: #b8cce8 !important; font-size: 13px; }
+h2, h3 { margin: 0 0 10px; color: #eaf5ff; }
+.small { color: #91afd2; font-size: 13px; }
+
+.input-group { position: relative; display: flex; align-items: center; }
+.input-icon { position: absolute; left: 12px; pointer-events: none; }
+.input-group input { padding-left: 38px !important; }
+.password-toggle {
+  position: absolute; right: 6px;
+  background: transparent !important; border: 0 !important;
+  padding: 6px 10px !important; cursor: pointer;
 }
 
-/* Inputs */
 input, select, textarea {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 10px;
   background: rgba(3, 12, 29, .85) !important;
   color: #fff !important;
   border: 1px solid rgba(91, 163, 255, .3) !important;
   border-radius: 12px !important;
+  font-size: 14px;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -125,124 +143,86 @@ input:focus, select:focus, textarea:focus {
   outline: none;
 }
 
-/* Buttons */
 button {
+  padding: 11px 14px;
+  margin-top: 6px;
+  font-weight: 700;
+  cursor: pointer;
   border-radius: 13px !important;
   transition: .2s ease;
+  background: rgba(23, 107, 255, .25);
+  color: #eaf5ff;
+  border: 1px solid rgba(74, 166, 255, .35);
 }
 
-button:active {
-  transform: scale(.97);
-}
+button:active { transform: scale(.97); }
+button.full { width: 100%; }
+button.secondary { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+button.green { background: linear-gradient(100deg, #0d9488, #10b981) !important; border: 0 !important; color: #fff; }
+button.danger { background: linear-gradient(100deg, #dc2626, #ef4444) !important; border: 0 !important; color: #fff; }
 
-.login-card button,
-#openShopButton,
-button.primary {
+.login-card .login-button, button.primary {
   background: linear-gradient(100deg, #176bff, #00cfff) !important;
   color: white !important;
   border: 0 !important;
   box-shadow: 0 5px 20px rgba(0, 153, 255, .22);
 }
 
-/* Dashboard menu */
-.menu {
-  gap: 13px !important;
+.dashboard-heading { display: flex; justify-content: space-between; align-items: center; }
+.role-badge {
+  padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: rgba(0, 217, 255, .15); border: 1px solid rgba(0, 217, 255, .4); color: #7ee8ff;
 }
 
+.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px !important; margin-top: 12px; }
 .menu button {
-  min-height: 112px;
-  padding: 17px 10px !important;
-  background: linear-gradient(
-    145deg,
-    rgba(19, 42, 76, .96),
-    rgba(8, 20, 42, .96)
-  ) !important;
+  min-height: 112px; padding: 17px 10px !important;
+  background: linear-gradient(145deg, rgba(19, 42, 76, .96), rgba(8, 20, 42, .96)) !important;
   border: 1px solid rgba(89, 157, 255, .24) !important;
-  border-radius: 19px !important;
-  color: #edf6ff !important;
-  box-shadow: 0 7px 18px rgba(0, 0, 0, .17);
+  border-radius: 19px !important; color: #edf6ff !important;
+}
+.menu button:hover { border-color: #00cfff !important; box-shadow: 0 0 17px rgba(0, 190, 255, .16); }
+.menu button[data-page="newSale"] { background: linear-gradient(135deg, #0756c9, #00a8e8) !important; border-color: #36d5ff !important; }
+.menu button[data-page="products"] { border-color: rgba(255, 164, 62, .4) !important; }
+.menu button[data-page="stock"] { border-color: rgba(40, 220, 140, .4) !important; }
+.menu button[data-page="customers"] { border-color: rgba(170, 110, 255, .4) !important; }
+.menu button[data-page="sales"] { border-color: rgba(50, 135, 255, .4) !important; }
+.menu button[data-page="expenses"] { border-color: rgba(255, 90, 100, .4) !important; }
+.menu button[data-page="reports"] { border-color: rgba(0, 220, 230, .4) !important; }
+.menu button[data-page="staff"] { background: linear-gradient(110deg, #102c50, #0a1b35) !important; border-color: rgba(0, 207, 255, .4) !important; }
+
+.item {
+  padding: 12px; margin-bottom: 10px; border-radius: 14px;
+  background: rgba(5, 15, 34, .65); border: 1px solid rgba(91, 163, 255, .2);
+}
+.total { font-size: 22px; font-weight: 900; color: #00e5ff; margin: 12px 0; }
+.stat {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px; margin-bottom: 10px; border-radius: 14px;
+  background: rgba(5, 15, 34, .75); border: 1px solid rgba(91, 163, 255, .25);
 }
 
-.menu button strong {
-  color: #f4f8ff;
-  font-size: 14px;
+#receiptArea {
+  background: #fff; color: #111; padding: 20px; border-radius: 14px; max-width: 420px; margin: 0 auto 14px;
+}
+.receiptHeader { text-align: center; border-bottom: 1px dashed #999; padding-bottom: 10px; margin-bottom: 10px; }
+.receiptTable { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.receiptTable th, .receiptTable td { border-bottom: 1px solid #eee; padding: 6px 4px; text-align: left; }
+.receiptTotal { font-size: 18px; font-weight: 800; text-align: right; margin-top: 10px; }
+.receiptFooter { text-align: center; font-size: 12px; color: #555; margin-top: 12px; }
+.receiptButtons { max-width: 420px; margin: 0 auto; }
+
+@media print {
+  body * { visibility: hidden; }
+  #receiptArea, #receiptArea * { visibility: visible; }
+  #receiptArea { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; box-shadow: none; }
 }
 
-.menu button small {
-  color: #91afd2;
-}
-
-.menu button:hover {
-  border-color: #00cfff !important;
-  box-shadow: 0 0 17px rgba(0, 190, 255, .16);
-}
-
-/* New Sale */
-.menu button[data-page="newSale"] {
-  background: linear-gradient(135deg, #0756c9, #00a8e8) !important;
-  border-color: #36d5ff !important;
-}
-
-/* Products */
-.menu button[data-page="products"] {
-  border-color: rgba(255, 164, 62, .4) !important;
-}
-
-/* Stock */
-.menu button[data-page="stock"] {
-  border-color: rgba(40, 220, 140, .4) !important;
-}
-
-/* Customers */
-.menu button[data-page="customers"] {
-  border-color: rgba(170, 110, 255, .4) !important;
-}
-
-/* Sales */
-.menu button[data-page="sales"] {
-  border-color: rgba(50, 135, 255, .4) !important;
-}
-
-/* Expenses */
-.menu button[data-page="expenses"] {
-  border-color: rgba(255, 90, 100, .4) !important;
-}
-
-/* Reports */
-.menu button[data-page="reports"] {
-  border-color: rgba(0, 220, 230, .4) !important;
-}
-
-/* Staff */
-.menu button[data-page="staff"] {
-  background: linear-gradient(110deg, #102c50, #0a1b35) !important;
-  border-color: rgba(0, 207, 255, .4) !important;
-}
-
-/* Text */
-label {
-  color: #b8cce8 !important;
-}
-
-h2, h3 {
-  color: #eaf5ff;
-}
-
-/* Mobile */
 @media (max-width: 480px) {
-  .container {
-    padding: 14px !important;
-  }
-
-  .menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .menu button {
-    min-height: 105px;
-  }
+  .container { padding: 14px !important; }
+  .menu { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .menu button { min-height: 105px; }
 }
-
 </style>
 </head>
 
@@ -322,7 +302,7 @@ h2, h3 {
   <input id="shopName" placeholder="Shop Name">
   <input id="shopPhone" placeholder="Phone Number">
   <input id="shopAddress" placeholder="Shop Address">
-  <button class="full" onclick="createShop()">CREATE SHOP</button>
+  <button class="full primary" onclick="createShop()">CREATE SHOP</button>
  </div>
  <div class="card">
   <h2>My Shop List</h2>
@@ -372,17 +352,13 @@ h2, h3 {
  <div class="card">
   <h2>🛒 New Sale</h2>
   <label>Select Customer (Optional)</label>
-  <select id="saleCustomer">
-   <option value="">Loading customers...</option>
-  </select>
+  <select id="saleCustomer"><option value="">Loading customers...</option></select>
   <p class="small">Customer မရွေးလည်း အရောင်းလုပ်နိုင်ပါတယ်။</p>
   <label>Select Product</label>
-  <select id="saleProduct">
-   <option value="">Loading products...</option>
-  </select>
+  <select id="saleProduct"><option value="">Loading products...</option></select>
   <label>Quantity</label>
   <input id="saleQty" type="number" min="1" value="1">
-  <button class="full" onclick="addToCart()">ADD TO CART</button>
+  <button class="full primary" onclick="addToCart()">ADD TO CART</button>
  </div>
  <div class="card">
   <h2>Shopping Cart</h2>
@@ -408,7 +384,7 @@ h2, h3 {
   <input id="pcost" type="number" placeholder="Purchase Price">
   <input id="psell" type="number" placeholder="Selling Price">
   <input id="pstock" type="number" placeholder="Stock Quantity">
-  <button class="full" onclick="saveProduct()">SAVE PRODUCT</button>
+  <button class="full primary" onclick="saveProduct()">SAVE PRODUCT</button>
   <button class="full secondary" onclick="cancelEdit()">CANCEL EDIT</button>
  </div>
  <div class="card">
@@ -465,7 +441,7 @@ h2, h3 {
   <h2>Add Expense</h2>
   <input id="expenseName" placeholder="Expense Description">
   <input id="expenseAmount" type="number" placeholder="Amount">
-  <button class="full" onclick="saveExpense()">SAVE EXPENSE</button>
+  <button class="full primary" onclick="saveExpense()">SAVE EXPENSE</button>
  </div>
  <div class="card">
   <h2>Expense History</h2>
@@ -480,7 +456,6 @@ h2, h3 {
  <button class="full secondary" onclick="showPage('home')">BACK</button>
 </div>
 
-</div>
 </div>
 
 <script>
@@ -497,39 +472,24 @@ const ROLE_PERMISSIONS={
  cashier:["newSale"]
 };
 
-function msg(text){
- document.getElementById("message").textContent=text||"";
-}
+function msg(text){ document.getElementById("message").textContent=text||""; }
 
 function togglePassword(){
  const input=document.getElementById("password");
  const button=document.getElementById("passwordToggle");
-
- if(input.type==="password"){
-  input.type="text";
-  button.textContent="🙈";
- }else{
-  input.type="password";
-  button.textContent="👁";
- }
+ if(input.type==="password"){ input.type="text"; button.textContent="🙈"; }
+ else{ input.type="password"; button.textContent="👁"; }
 }
 
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function money(value){
- return Number(value||0).toLocaleString();
-}
-
-function canAccess(page){
- return !!(currentRole&&ROLE_PERMISSIONS[currentRole]?.includes(page));
-}
+function money(value){ return Number(value||0).toLocaleString(); }
+function canAccess(page){ return !!(currentRole&&ROLE_PERMISSIONS[currentRole]?.includes(page)); }
 
 function applyPermissions(){
  document.querySelectorAll(".menu button[data-page]").forEach(button=>{
-  const page=button.dataset.page;
-  button.classList.toggle("hidden",!canAccess(page));
+  button.classList.toggle("hidden",!canAccess(button.dataset.page));
  });
  document.getElementById("shopManagementButton").classList.toggle("hidden",currentRole!=="owner");
  document.getElementById("roleBadge").textContent=(currentRole||"").toUpperCase();
@@ -538,50 +498,25 @@ function applyPermissions(){
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
-
- if(!email||!password){
-  msg("Email နဲ့ Password ဖြည့်ပါ");
-  return;
- }
-
+ if(!email||!password){ msg("Email နဲ့ Password ဖြည့်ပါ"); return; }
  msg("Logging in...");
-
  const button=document.querySelector(".login-button");
  button.disabled=true;
-
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
-
-  if(error){
-   msg(error.message);
-   return;
-  }
-
+  if(error){ msg(error.message); return; }
   user=data.user;
   await startApp();
- }catch(error){
-  msg("Login error: "+error.message);
- }finally{
-  button.disabled=false;
- }
+ }catch(error){ msg("Login error: "+error.message); }
+ finally{ button.disabled=false; }
 }
 
 async function logout(){
  await db.auth.signOut();
-
- user=null;
- currentShop=null;
- currentRole=null;
- shops=[];
- cart=[];
- customers=[];
-
+ user=null; currentShop=null; currentRole=null; shops=[]; cart=[]; customers=[];
  document.getElementById("app").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
  document.getElementById("password").value="";
- document.getElementById("password").type="password";
- document.getElementById("passwordToggle").textContent="👁";
-
  msg("Logged out");
 }
 
@@ -593,719 +528,312 @@ async function startApp(){
 
 async function loadShops(){
  const {data,error}=await db.from("shops").select("*").order("created_at",{ascending:false});
-
- if(error){
-  msg("Shop loading error: "+error.message);
-  return;
- }
-
+ if(error){ msg("Shop loading error: "+error.message); return; }
  shops=data||[];
-
  const select=document.getElementById("shopSelect");
  select.innerHTML="";
-
  shops.forEach(shop=>{
   const o=document.createElement("option");
-  o.value=shop.id;
-  o.textContent=shop.name;
+  o.value=shop.id; o.textContent=shop.name;
   select.appendChild(o);
  });
-
  renderShopList();
-
  if(!shops.length){
-  currentShop=null;
-  currentRole=null;
+  currentShop=null; currentRole=null;
   document.getElementById("home").classList.add("hidden");
   document.getElementById("shops").classList.remove("hidden");
   msg("ဆိုင်အသစ်တစ်ခု အရင်ဖန်တီးပါ");
   return;
  }
-
  const savedId=localStorage.getItem("kht_pos_shop");
  currentShop=shops.find(s=>String(s.id)===String(savedId))||shops[0];
-
  select.value=currentShop.id;
  document.getElementById("shopTitle").textContent=currentShop.name;
 }
 
 function renderShopList(){
  const box=document.getElementById("shopList");
-
- if(!shops.length){
-  box.innerHTML="<p>No shops registered.</p>";
-  return;
- }
-
+ if(!shops.length){ box.innerHTML="<p>No shops registered.</p>"; return; }
  box.innerHTML=shops.map(s=>`
  <div class="item">
- <h3>${safe(s.name)}</h3>
- <p>${safe(s.phone||"")}</p>
- <p>${safe(s.address||"")}</p>
- <button onclick="selectAndOpen('${s.id}')">OPEN SHOP</button>
+  <h3>${safe(s.name)}</h3>
+  <p>${safe(s.phone||"")}</p>
+  <p>${safe(s.address||"")}</p>
+  <button onclick="selectAndOpen('${s.id}')">OPEN SHOP</button>
  </div>`).join("");
 }
 
-function selectAndOpen(id){
- document.getElementById("shopSelect").value=id;
- openShop();
-}
+function selectAndOpen(id){ document.getElementById("shopSelect").value=id; openShop(); }
 
 async function openShop(){
  const id=document.getElementById("shopSelect").value;
  const selectedShop=shops.find(s=>String(s.id)===String(id))||null;
-
- if(!selectedShop){
-  msg("ဖွင့်မည့်ဆိုင်ကို ရွေးပါ");
-  return;
- }
-
- currentShop=selectedShop;
- currentRole=null;
-
+ if(!selectedShop){ msg("ဖွင့်မည့်ဆိုင်ကို ရွေးပါ"); return; }
+ currentShop=selectedShop; currentRole=null;
  msg("Checking staff permission...");
-
  const result=await staffRequest("my_role");
-
  if(!result||!["owner","manager","cashier"].includes(result.role)){
-  currentShop=null;
-  currentRole=null;
-  msg("ဒီဆိုင်ကို ဝင်ခွင့်မရှိပါ");
-  return;
+  currentShop=null; currentRole=null; msg("ဒီဆိုင်ကို ဝင်ခွင့်မရှိပါ"); return;
  }
-
  currentRole=result.role;
-
  localStorage.setItem("kht_pos_shop",currentShop.id);
-
  document.getElementById("shopTitle").textContent=currentShop.name;
- document.getElementById("welcome").textContent=
-  "Welcome to "+currentShop.name+" | Role: "+currentRole.toUpperCase();
-
+ document.getElementById("welcome").textContent="Welcome to "+currentShop.name+" | Role: "+currentRole.toUpperCase();
  document.getElementById("shops").classList.add("hidden");
  document.getElementById("home").classList.remove("hidden");
-
  applyPermissions();
  msg("Shop opened successfully");
 }
 
 async function showPage(page){
- if(page!=="shops"&&page!=="home"&&!currentShop){
-  msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ");
-  return;
- }
-
- if(page!=="shops"&&page!=="home"&&!canAccess(page)){
-  msg("ဒီလုပ်ဆောင်ချက်ကို အသုံးပြုခွင့်မရှိပါ");
-  return;
- }
-
- if(page==="shops"&&currentRole&&currentRole!=="owner"){
-  msg("Owner သာ Shop Management သုံးနိုင်ပါတယ်");
-  return;
- }
-
+ if(page!=="shops"&&page!=="home"&&!currentShop){ msg("အရင်ဆုံး Shop ကို Open လုပ်ပါ"); return; }
+ if(page!=="shops"&&page!=="home"&&!canAccess(page)){ msg("ဒီလုပ်ဆောင်ချက်ကို အသုံးပြုခွင့်မရှိပါ"); return; }
+ if(page==="shops"&&currentRole&&currentRole!=="owner"){ msg("Owner သာ Shop Management သုံးနိုင်ပါတယ်"); return; }
  const pages=["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"];
-
- pages.forEach(p=>{
-  document.getElementById(p).classList.add("hidden");
- });
-
+ pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
  document.getElementById(page).classList.remove("hidden");
  msg("");
-
- if(page==="newSale"){
-  await Promise.all([loadSaleProducts(),loadSaleCustomers()]);
- }
-
- if(page==="products")await loadProducts();
- if(page==="stock")await loadStock();
- if(page==="sales")await loadSales();
- if(page==="customers")await loadCustomers();
- if(page==="expenses")await loadExpenses();
- if(page==="reports")await loadReports();
- if(page==="shops")renderShopList();
- if(page==="staff")await loadStaff();
+ if(page==="newSale") await Promise.all([loadSaleProducts(),loadSaleCustomers()]);
+ if(page==="products") await loadProducts();
+ if(page==="stock") await loadStock();
+ if(page==="sales") await loadSales();
+ if(page==="customers") await loadCustomers();
+ if(page==="expenses") await loadExpenses();
+ if(page==="reports") await loadReports();
+ if(page==="shops") renderShopList();
+ if(page==="staff") await loadStaff();
 }
 
 async function createShop(){
- if(currentRole&&currentRole!=="owner"){
-  msg("Owner သာ Shop ဖန်တီးနိုင်ပါတယ်");
-  return;
- }
-
+ if(currentRole&&currentRole!=="owner"){ msg("Owner သာ Shop ဖန်တီးနိုင်ပါတယ်"); return; }
  const name=document.getElementById("shopName").value.trim();
  const phone=document.getElementById("shopPhone").value.trim();
  const address=document.getElementById("shopAddress").value.trim();
-
- if(!name){
-  msg("Shop Name ဖြည့်ပါ");
-  return;
- }
-
+ if(!name){ msg("Shop Name ဖြည့်ပါ"); return; }
  msg("Creating shop...");
-
  const {data,error}=await db.from("shops").insert({name,phone,address}).select().single();
-
- if(error){
-  msg("Create shop error: "+error.message);
-  return;
- }
-
+ if(error){ msg("Create shop error: "+error.message); return; }
  document.getElementById("shopName").value="";
  document.getElementById("shopPhone").value="";
  document.getElementById("shopAddress").value="";
-
  await loadShops();
-
  currentShop=shops.find(s=>String(s.id)===String(data.id))||data;
  document.getElementById("shopSelect").value=data.id;
-
  await openShop();
 }
 
-/* STAFF MANAGEMENT */
-
 async function staffRequest(action,extra={}){
- if(!currentShop){
-  msg("Shop မရွေးရသေးပါ");
-  return null;
- }
-
- const {data,error}=await db.functions.invoke("staff_management",{
-  body:{action,shop_id:currentShop.id,...extra}
- });
-
- if(error){
-  msg("Staff error: "+(error.message||JSON.stringify(error)));
-  return null;
- }
-
- if(data&&data.error){
-  msg("Staff error: "+data.error);
-  return null;
- }
-
+ if(!currentShop){ msg("Shop မရွေးရသေးပါ"); return null; }
+ const {data,error}=await db.functions.invoke("staff_management",{body:{action,shop_id:currentShop.id,...extra}});
+ if(error){ msg("Staff error: "+(error.message||JSON.stringify(error))); return null; }
+ if(data&&data.error){ msg("Staff error: "+data.error); return null; }
  return data;
 }
 
 async function loadStaff(){
- if(!currentShop||currentRole!=="owner"){
-  msg("Owner သာ Staff Management သုံးနိုင်ပါတယ်");
-  return;
- }
-
+ if(!currentShop||currentRole!=="owner"){ msg("Owner သာ Staff Management သုံးနိုင်ပါတယ်"); return; }
  const box=document.getElementById("staffList");
  box.innerHTML="<p>Loading staff...</p>";
-
  const data=await staffRequest("list");
-
- if(!data){
-  box.innerHTML="<p>Staff list မရနိုင်ပါ။ Error ကိုကြည့်ပါ။</p>";
-  return;
- }
-
- let staff=Array.isArray(data)?data:(data.staff||data.data||data.members||[]);
-
- if(!Array.isArray(staff)){
-  box.innerHTML="<p>Staff data ပုံစံမမှန်ပါ။</p>";
-  return;
- }
-
- if(!staff.length){
-  box.innerHTML="<p>Staff မရှိသေးပါ။</p>";
-  return;
- }
-
+ const staff=Array.isArray(data)?data:(data?.staff||data?.data||data?.members||[]);
+ if(!staff.length){ box.innerHTML="<p>Staff မရှိသေးပါ။</p>"; return; }
  box.innerHTML=staff.map(s=>`
  <div class="item">
- <b>${safe(s.email||s.user_email||s.user_id||"Staff")}</b>
- <p>Role: ${safe(s.role||"-")}</p>
- <select id="staffRole_${safe(s.id)}">
- <option value="manager" ${s.role==="manager"?"selected":""}>Manager</option>
- <option value="cashier" ${s.role==="cashier"?"selected":""}>Cashier</option>
- </select>
- <button onclick="changeStaffRole('${safe(s.id)}')">CHANGE ROLE</button>
- <button class="danger" onclick="removeStaff('${safe(s.id)}')">REMOVE STAFF</button>
+  <b>${safe(s.email||s.user_email||s.user_id||"Staff")}</b>
+  <p>Role: ${safe(s.role||"-")}</p>
+  <select id="staffRole_${safe(s.id)}">
+   <option value="manager" ${s.role==="manager"?"selected":""}>Manager</option>
+   <option value="cashier" ${s.role==="cashier"?"selected":""}>Cashier</option>
+  </select>
+  <button onclick="changeStaffRole('${safe(s.id)}')">CHANGE ROLE</button>
+  <button class="danger" onclick="removeStaff('${safe(s.id)}')">REMOVE STAFF</button>
  </div>`).join("");
 }
 
 async function inviteStaff(){
- if(currentRole!=="owner"){
-  msg("Owner သာ Staff ဖိတ်နိုင်ပါတယ်");
-  return;
- }
-
+ if(currentRole!=="owner")return;
  const email=document.getElementById("staffEmail").value.trim();
  const role=document.getElementById("staffRole").value;
-
- if(!email){
-  msg("Staff Email ဖြည့်ပါ");
-  return;
- }
-
- if(!currentShop){
-  msg("Shop ကို အရင်ဖွင့်ပါ");
-  return;
- }
-
- msg("Sending invitation...");
-
+ if(!email){ msg("Staff Email ဖြည့်ပါ"); return; }
  const data=await staffRequest("invite",{email,role});
-
  if(!data)return;
-
  document.getElementById("staffEmail").value="";
  msg("Staff invitation sent successfully");
-
  await loadStaff();
 }
 
 async function changeStaffRole(id){
- if(currentRole!=="owner"){
-  msg("Owner သာ Role ပြောင်းနိုင်ပါတယ်");
-  return;
- }
-
+ if(currentRole!=="owner"||!confirm("Staff role ကို ပြောင်းမှာ သေချာပါသလား?"))return;
  const role=document.getElementById("staffRole_"+id).value;
-
- if(!confirm("Staff role ကို ပြောင်းမှာ သေချာပါသလား?"))return;
-
- msg("Updating staff role...");
-
  const data=await staffRequest("change_role",{staff_id:id,role});
-
  if(!data)return;
-
- msg("Staff role updated");
- await loadStaff();
+ msg("Staff role updated"); await loadStaff();
 }
 
 async function removeStaff(id){
- if(currentRole!=="owner"){
-  msg("Owner သာ Staff ဖယ်ရှားနိုင်ပါတယ်");
-  return;
- }
-
- if(!confirm("ဒီ Staff ကို ဖယ်ရှားမှာ သေချာပါသလား?"))return;
-
- msg("Removing staff...");
-
+ if(currentRole!=="owner"||!confirm("ဒီ Staff ကို ဖယ်ရှားမှာ သေချာပါသလား?"))return;
  const data=await staffRequest("remove_staff",{staff_id:id});
-
  if(!data)return;
-
- msg("Staff removed successfully");
- await loadStaff();
+ msg("Staff removed successfully"); await loadStaff();
 }
-
-/* CUSTOMER MANAGEMENT */
 
 async function loadCustomers(){
  if(!currentShop)return;
-
  const {data,error}=await db.from("customers").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
-
- if(error){
-  msg("Customer loading error: "+error.message);
-  return;
- }
-
- customers=data||[];
- renderCustomers();
+ if(error){ msg("Customer loading error: "+error.message); return; }
+ customers=data||[]; renderCustomers();
 }
 
 function renderCustomers(){
  const box=document.getElementById("customerList");
  const search=(document.getElementById("customerSearch").value||"").toLowerCase();
-
- const filtered=customers.filter(c=>
-  String(c.name||"").toLowerCase().includes(search)||
-  String(c.phone||"").toLowerCase().includes(search)
- );
-
- if(!filtered.length){
-  box.innerHTML="<p>Customer မရှိသေးပါ။</p>";
-  return;
- }
-
+ const filtered=customers.filter(c=>String(c.name||"").toLowerCase().includes(search)||String(c.phone||"").toLowerCase().includes(search));
+ if(!filtered.length){ box.innerHTML="<p>Customer မရှိသေးပါ။</p>"; return; }
  box.innerHTML=filtered.map(c=>`
  <div class="item">
- <h3>${safe(c.name)}</h3>
- <p>Phone: ${safe(c.phone||"-")}</p>
- <p>Address: ${safe(c.address||"-")}</p>
- <p>Notes: ${safe(c.notes||"-")}</p>
- <button onclick="editCustomer('${c.id}')">EDIT</button>
- <button class="danger" onclick="deleteCustomer('${c.id}')">DELETE</button>
+  <h3>${safe(c.name)}</h3>
+  <p>Phone: ${safe(c.phone||"-")}</p>
+  <p>Address: ${safe(c.address||"-")}</p>
+  <p>Notes: ${safe(c.notes||"-")}</p>
+  <button onclick="editCustomer('${c.id}')">EDIT</button>
+  <button class="danger" onclick="deleteCustomer('${c.id}')">DELETE</button>
  </div>`).join("");
 }
 
 async function saveCustomer(){
- if(!canAccess("customers")){
-  msg("ခွင့်ပြုချက်မရှိပါ");
-  return;
- }
-
+ if(!canAccess("customers"))return;
  const name=document.getElementById("cname").value.trim();
- const phone=document.getElementById("cphone").value.trim();
- const address=document.getElementById("caddress").value.trim();
- const notes=document.getElementById("cnotes").value.trim();
-
- if(!name){
-  msg("Customer Name ဖြည့်ပါ");
-  return;
- }
-
- const record={shop_id:currentShop.id,name,phone,address,notes};
-
- msg("Saving customer...");
-
- let result=editingCustomer
+ if(!name){ msg("Customer Name ဖြည့်ပါ"); return; }
+ const record={
+  shop_id:currentShop.id, name,
+  phone:document.getElementById("cphone").value.trim(),
+  address:document.getElementById("caddress").value.trim(),
+  notes:document.getElementById("cnotes").value.trim()
+ };
+ const res=editingCustomer
   ?await db.from("customers").update(record).eq("id",editingCustomer).eq("shop_id",currentShop.id)
   :await db.from("customers").insert(record);
-
- if(result.error){
-  msg("Customer save error: "+result.error.message);
-  return;
- }
-
- cancelCustomerEdit();
- await loadCustomers();
- msg("Customer saved successfully");
+ if(res.error){ msg("Customer save error: "+res.error.message); return; }
+ cancelCustomerEdit(); await loadCustomers(); msg("Customer saved successfully");
 }
 
 async function editCustomer(id){
- if(!canAccess("customers"))return;
-
  const c=customers.find(x=>String(x.id)===String(id));
-
- if(!c){
-  msg("Customer မတွေ့ပါ");
-  return;
- }
-
+ if(!c)return;
  editingCustomer=id;
-
  document.getElementById("cname").value=c.name||"";
  document.getElementById("cphone").value=c.phone||"";
  document.getElementById("caddress").value=c.address||"";
  document.getElementById("cnotes").value=c.notes||"";
-
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function cancelCustomerEdit(){
- editingCustomer=null;
-
- ["cname","cphone","caddress","cnotes"].forEach(id=>{
-  document.getElementById(id).value="";
- });
-}
+function cancelCustomerEdit(){ editingCustomer=null; ["cname","cphone","caddress","cnotes"].forEach(id=>document.getElementById(id).value=""); }
 
 async function deleteCustomer(id){
- if(!canAccess("customers"))return;
  if(!confirm("ဒီ Customer ကို ဖျက်မှာ သေချာပါသလား?"))return;
-
  const {error}=await db.from("customers").delete().eq("id",id).eq("shop_id",currentShop.id);
-
- if(error){
-  msg("Delete error: "+error.message);
-  return;
- }
-
- await loadCustomers();
- msg("Customer deleted");
+ if(error){ msg("Delete error: "+error.message); return; }
+ await loadCustomers(); msg("Customer deleted");
 }
-
-/* NEW SALE CUSTOMER LOADING */
 
 async function loadSaleCustomers(){
  const select=document.getElementById("saleCustomer");
-
- if(!select)return;
-
  select.disabled=true;
- select.innerHTML='<option value="">Loading customers...</option>';
-
  try{
-  if(!currentShop||!currentShop.id){
-   throw new Error("Shop ID မတွေ့ပါ");
-  }
-
-  const {data,error}=await db
-   .from("customers")
-   .select("id,name,phone")
-   .eq("shop_id",currentShop.id)
-   .order("name");
-
+  const {data,error}=await db.from("customers").select("id,name,phone").eq("shop_id",currentShop.id).order("name");
   if(error)throw error;
-
   customers=data||[];
-
-  select.innerHTML="";
-
-  const walkIn=document.createElement("option");
-  walkIn.value="";
-  walkIn.textContent="Walk-in Customer / မရွေးပါ";
-  select.appendChild(walkIn);
-
+  select.innerHTML='<option value="">Walk-in Customer / မရွေးပါ</option>';
   customers.forEach(c=>{
-   const option=document.createElement("option");
-   option.value=c.id;
-   option.textContent=c.name+(c.phone?" - "+c.phone:"");
-   select.appendChild(option);
+   const o=document.createElement("option");
+   o.value=c.id; o.textContent=c.name+(c.phone?" - "+c.phone:"");
+   select.appendChild(o);
   });
-
-  if(customers.length===0){
-   msg("Customer မရှိသေးပါ။ Walk-in Customer ဖြင့် ရောင်းနိုင်ပါတယ်။");
-  }
-
- }catch(error){
-  select.innerHTML='<option value="">Customer Loading Error</option>';
-  msg("Customer Error: "+error.message);
- }finally{
-  select.disabled=false;
- }
+ }catch(error){ msg("Customer Error: "+error.message); }
+ finally{ select.disabled=false; }
 }
-
-/* NEW SALE PRODUCT LOADING */
 
 async function loadSaleProducts(){
  const select=document.getElementById("saleProduct");
-
- if(!select)return;
-
  select.disabled=true;
- select.innerHTML='<option value="">Loading products...</option>';
-
  try{
-  if(!currentShop||!currentShop.id){
-   throw new Error("Shop ID မတွေ့ပါ");
-  }
-
-  const {data,error}=await db
-   .from("products")
-   .select("*")
-   .eq("shop_id",currentShop.id)
-   .order("name");
-
+  const {data,error}=await db.from("products").select("*").eq("shop_id",currentShop.id).order("name");
   if(error)throw error;
-
   productCache=data||[];
-
+  const available=productCache.filter(p=>Number(p.stock_quantity)>0);
   select.innerHTML="";
-
-  const availableProducts=productCache.filter(
-   p=>Number(p.stock_quantity)>0
-  );
-
-  availableProducts.forEach(p=>{
-   const option=document.createElement("option");
-   option.value=p.id;
-   option.textContent=
-    p.name+" | "+money(p.selling_price)+
-    " MMK | Stock: "+p.stock_quantity;
-
-   select.appendChild(option);
+  available.forEach(p=>{
+   const o=document.createElement("option");
+   o.value=p.id; o.textContent=`${p.name} | ${money(p.selling_price)} MMK | Stock: ${p.stock_quantity}`;
+   select.appendChild(o);
   });
-
-  if(availableProducts.length===0){
-   select.innerHTML='<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';
-   msg("Stock ရှိတဲ့ Product မတွေ့ပါ။ Product နဲ့ Stock ကို စစ်ပါ။");
-  }
-
+  if(!available.length) select.innerHTML='<option value="">Stock ရှိတဲ့ Product မရှိသေးပါ</option>';
   renderCart();
-
- }catch(error){
-  select.innerHTML='<option value="">Product Loading Error</option>';
-  msg("Product Error: "+error.message);
- }finally{
-  select.disabled=false;
- }
+ }catch(error){ msg("Product Error: "+error.message); }
+ finally{ select.disabled=false; }
 }
 
 function addToCart(){
- if(!canAccess("newSale")){
-  msg("ခွင့်ပြုချက်မရှိပါ");
-  return;
- }
-
+ if(!canAccess("newSale"))return;
  const id=document.getElementById("saleProduct").value;
  const qty=Number(document.getElementById("saleQty").value);
-
  const p=productCache.find(x=>String(x.id)===String(id));
-
- if(!p){
-  msg("Product ရွေးပါ");
-  return;
- }
-
- if(!Number.isInteger(qty)||qty<=0){
-  msg("Quantity မှန်ကန်စွာထည့်ပါ");
-  return;
- }
-
+ if(!p){ msg("Product ရွေးပါ"); return; }
+ if(!Number.isInteger(qty)||qty<=0){ msg("Quantity မှန်ကန်စွာထည့်ပါ"); return; }
  const old=cart.find(x=>String(x.product_id)===String(id));
  const newQty=(old?old.quantity:0)+qty;
-
- if(newQty>Number(p.stock_quantity)){
-  msg("Stock မလုံလောက်ပါ။ လက်ကျန်: "+p.stock_quantity);
-  return;
- }
-
+ if(newQty>Number(p.stock_quantity)){ msg("Stock မလုံလောက်ပါ။ လက်ကျန်: "+p.stock_quantity); return; }
  if(old)old.quantity=newQty;
- else cart.push({
-  product_id:p.id,
-  name:p.name,
-  price:Number(p.selling_price),
-  quantity:qty
- });
-
+ else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:qty});
  document.getElementById("saleQty").value=1;
-
- renderCart();
- msg("Cart ထဲထည့်ပြီးပါပြီ");
+ renderCart(); msg("Cart ထဲထည့်ပြီးပါပြီ");
 }
 
 function renderCart(){
  const box=document.getElementById("cartList");
-
- if(!cart.length){
-  box.innerHTML="<p>Cart is empty.</p>";
-  document.getElementById("cartTotal").textContent="0 MMK";
-  return;
- }
-
+ if(!cart.length){ box.innerHTML="<p>Cart is empty.</p>"; document.getElementById("cartTotal").textContent="0 MMK"; return; }
  let total=0;
-
  box.innerHTML=cart.map((x,i)=>{
-  const sub=x.price*x.quantity;
-  total+=sub;
-
-  return `<div class="item">
-  <b>${safe(x.name)}</b>
-  <p>${money(x.price)} × ${x.quantity}</p>
-  <h3>${money(sub)} MMK</h3>
-  <button class="danger" onclick="removeCartItem(${i})">REMOVE</button>
-  </div>`;
+  const sub=x.price*x.quantity; total+=sub;
+  return `<div class="item"><b>${safe(x.name)}</b><p>${money(x.price)} × ${x.quantity}</p><h3>${money(sub)} MMK</h3><button class="danger" onclick="removeCartItem(${i})">REMOVE</button></div>`;
  }).join("");
-
  document.getElementById("cartTotal").textContent=money(total)+" MMK";
 }
 
-function removeCartItem(i){
- cart.splice(i,1);
- renderCart();
-}
-
-function clearCart(){
- cart=[];
- renderCart();
- msg("Cart cleared");
-}
+function removeCartItem(i){ cart.splice(i,1); renderCart(); }
+function clearCart(){ cart=[]; renderCart(); msg("Cart cleared"); }
 
 async function confirmSale(){
- if(!canAccess("newSale")){
-  msg("ခွင့်ပြုချက်မရှိပါ");
-  return;
- }
-
- if(!currentShop){
-  msg("Shop မရွေးရသေးပါ");
-  return;
- }
-
- if(!cart.length){
-  msg("Cart ထဲ Product ထည့်ပါ");
-  return;
- }
-
+ if(!canAccess("newSale")||!currentShop||!cart.length){ msg("Cart ထဲ Product ထည့်ပါ"); return; }
  const payment=document.getElementById("paymentMethod").value;
  const customerId=document.getElementById("saleCustomer").value||null;
- const items=cart.map(x=>({
-  product_id:x.product_id,
-  quantity:x.quantity
- }));
-
+ const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  if(!confirm("စုစုပေါင်း "+document.getElementById("cartTotal").textContent+" ဖြင့် အရောင်းအတည်ပြုမလား?"))return;
-
  msg("Processing sale...");
-
- const {data,error}=await db.rpc("create_pos_sale",{
-  p_shop_id:currentShop.id,
-  p_payment_method:payment,
-  p_items:items
- });
-
- if(error){
-  msg("Sale error: "+error.message);
-  return;
- }
-
- cart=[];
- renderCart();
-
- await loadSaleProducts();
-
+ const {data,error}=await db.rpc("create_pos_sale",{p_shop_id:currentShop.id,p_payment_method:payment,p_items:items});
+ if(error){ msg("Sale error: "+error.message); return; }
+ cart=[]; renderCart(); await loadSaleProducts();
  if(data&&data.sale_id){
   if(customerId){
-   const {error:e}=await db.from("sales")
-    .update({customer_id:customerId})
-    .eq("id",data.sale_id)
-    .eq("shop_id",currentShop.id);
-
-   if(e){
-    msg("Sale အောင်မြင်ပါတယ်။ Customer ချိတ်ဆက်မှု မအောင်မြင်ပါ: "+e.message);
-   }
+   await db.from("sales").update({customer_id:customerId}).eq("id",data.sale_id).eq("shop_id",currentShop.id);
   }
-
   await openReceipt(data.sale_id,"newSale");
-
  }else{
   msg("အရောင်းအောင်မြင်ပါသည်။ Invoice: "+(data?.invoice_number||"-"));
  }
 }
 
 async function openReceipt(id,fromPage){
- if(!canAccess("sales")&&!canAccess("newSale"))return;
-
  previousPage=fromPage||"sales";
-
- msg("Loading receipt...");
-
- const {data:sale,error}=await db.from("sales")
-  .select("*")
-  .eq("id",id)
-  .eq("shop_id",currentShop.id)
-  .single();
-
- if(error){
-  msg("Invoice error: "+error.message);
-  return;
- }
-
- const {data:items,error:itemError}=await db.from("sale_items")
-  .select("*")
-  .eq("sale_id",id)
-  .eq("shop_id",currentShop.id);
-
- if(itemError){
-  msg("Receipt items error: "+itemError.message);
-  return;
- }
-
+ const {data:sale,error}=await db.from("sales").select("*").eq("id",id).eq("shop_id",currentShop.id).single();
+ if(error){ msg("Invoice error: "+error.message); return; }
+ const {data:items}=await db.from("sale_items").select("*").eq("sale_id",id).eq("shop_id",currentShop.id);
  let customerName="Walk-in Customer";
-
  if(sale.customer_id){
-  const {data:c}=await db.from("customers")
-   .select("name")
-   .eq("id",sale.customer_id)
-   .eq("shop_id",currentShop.id)
-   .maybeSingle();
-
+  const {data:c}=await db.from("customers").select("name").eq("id",sale.customer_id).eq("shop_id",currentShop.id).maybeSingle();
   if(c)customerName=c.name;
  }
-
  document.getElementById("rShopName").textContent=currentShop.name||"KHT POS";
  document.getElementById("rShopAddress").textContent=currentShop.address||"";
  document.getElementById("rShopPhone").textContent=currentShop.phone||"";
@@ -1313,258 +841,112 @@ async function openReceipt(id,fromPage){
  document.getElementById("rDate").textContent=new Date(sale.created_at).toLocaleString();
  document.getElementById("rCustomer").textContent=customerName;
  document.getElementById("rPayment").textContent=sale.payment_method||"-";
-
- document.getElementById("rItems").innerHTML=(items||[]).map(x=>
-  `<tr><td>${safe(x.product_name)}</td><td>${money(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.subtotal)}</td></tr>`
- ).join("");
-
+ document.getElementById("rItems").innerHTML=(items||[]).map(x=>`<tr><td>${safe(x.product_name)}</td><td>${money(x.quantity)}</td><td>${money(x.unit_price)}</td><td>${money(x.subtotal)}</td></tr>`).join("");
  document.getElementById("rTotal").textContent=money(sale.total_amount);
-
- ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>{
-  document.getElementById(p).classList.add("hidden");
- });
-
+ ["home","shops","newSale","products","stock","sales","customers","expenses","reports","receiptPage","staff"].forEach(p=>document.getElementById(p).classList.add("hidden"));
  document.getElementById("receiptPage").classList.remove("hidden");
-
- msg("");
- window.scrollTo({top:0,behavior:"smooth"});
+ msg(""); window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function backFromReceipt(){
- showPage(previousPage||"sales");
-}
-
-/* PRODUCT MANAGEMENT */
+function backFromReceipt(){ showPage(previousPage||"sales"); }
 
 async function loadProducts(){
- const {data,error}=await db.from("products")
-  .select("*")
-  .eq("shop_id",currentShop.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  msg(error.message);
-  return;
- }
-
+ const {data,error}=await db.from("products").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+ if(error){ msg(error.message); return; }
  const box=document.getElementById("productList");
-
- if(!data||!data.length){
-  box.innerHTML="<p>No products yet.</p>";
-  return;
- }
-
+ if(!data?.length){ box.innerHTML="<p>No products yet.</p>"; return; }
  box.innerHTML=data.map(p=>`
  <div class="item">
- <b>${safe(p.name)}</b>
- <p>Category: ${safe(p.category||"-")}</p>
- <p>Cost: ${money(p.purchase_price)} | Selling: ${money(p.selling_price)}</p>
- <p>Stock: ${money(p.stock_quantity)}</p>
- <button onclick="editProduct('${p.id}')">EDIT</button>
- <button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
+  <b>${safe(p.name)}</b>
+  <p>Category: ${safe(p.category||"-")}</p>
+  <p>Cost: ${money(p.purchase_price)} | Selling: ${money(p.selling_price)}</p>
+  <p>Stock: ${money(p.stock_quantity)}</p>
+  <button onclick="editProduct('${p.id}')">EDIT</button>
+  <button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
  </div>`).join("");
 }
 
 async function saveProduct(){
  if(!canAccess("products"))return;
-
  const name=document.getElementById("pname").value.trim();
- const category=document.getElementById("pcategory").value.trim();
- const cost=Number(document.getElementById("pcost").value||0);
- const sell=Number(document.getElementById("psell").value||0);
  const stock=Number(document.getElementById("pstock").value||0);
-
- if(!name){
-  msg("Product Name ဖြည့်ပါ");
-  return;
- }
-
- if(cost<0||sell<0||stock<0){
-  msg("အနုတ်တန်ဖိုး မထည့်ရပါ");
-  return;
- }
-
- if(!Number.isInteger(stock)){
-  msg("Stock Quantity သည် ကိန်းပြည့်ဖြစ်ရပါမည်");
-  return;
- }
-
+ if(!name||!Number.isInteger(stock)||stock<0){ msg("Name နဲ့ Stock မှန်ကန်စွာဖြည့်ပါ"); return; }
  const record={
-  shop_id:currentShop.id,
-  name,
-  category,
-  purchase_price:cost,
-  selling_price:sell,
+  shop_id:currentShop.id, name,
+  category:document.getElementById("pcategory").value.trim(),
+  purchase_price:Number(document.getElementById("pcost").value||0),
+  selling_price:Number(document.getElementById("psell").value||0),
   stock_quantity:stock
  };
-
- const result=editingProduct
+ const res=editingProduct
   ?await db.from("products").update(record).eq("id",editingProduct).eq("shop_id",currentShop.id)
   :await db.from("products").insert(record);
-
- if(result.error){
-  msg(result.error.message);
-  return;
- }
-
- cancelEdit();
- await loadProducts();
- msg("Product saved");
+ if(res.error){ msg(res.error.message); return; }
+ cancelEdit(); await loadProducts(); msg("Product saved");
 }
 
 async function editProduct(id){
- if(!canAccess("products"))return;
-
- const {data,error}=await db.from("products")
-  .select("*")
-  .eq("id",id)
-  .eq("shop_id",currentShop.id)
-  .single();
-
- if(error){
-  msg(error.message);
-  return;
- }
-
+ const {data,error}=await db.from("products").select("*").eq("id",id).eq("shop_id",currentShop.id).single();
+ if(error){ msg(error.message); return; }
  editingProduct=id;
-
  document.getElementById("pname").value=data.name||"";
  document.getElementById("pcategory").value=data.category||"";
  document.getElementById("pcost").value=data.purchase_price||0;
  document.getElementById("psell").value=data.selling_price||0;
  document.getElementById("pstock").value=data.stock_quantity||0;
-
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function cancelEdit(){
- editingProduct=null;
-
- ["pname","pcategory","pcost","psell","pstock"].forEach(id=>{
-  document.getElementById(id).value="";
- });
-}
+function cancelEdit(){ editingProduct=null; ["pname","pcategory","pcost","psell","pstock"].forEach(id=>document.getElementById(id).value=""); }
 
 async function deleteProduct(id){
- if(!canAccess("products"))return;
  if(!confirm("ဒီ Product ကို ဖျက်မှာ သေချာပါသလား?"))return;
-
- const {error}=await db.from("products")
-  .delete()
-  .eq("id",id)
-  .eq("shop_id",currentShop.id);
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- await loadProducts();
- msg("Product deleted");
+ const {error}=await db.from("products").delete().eq("id",id).eq("shop_id",currentShop.id);
+ if(error){ msg(error.message); return; }
+ await loadProducts(); msg("Product deleted");
 }
 
 async function loadStock(){
- const {data,error}=await db.from("products")
-  .select("name,category,stock_quantity")
-  .eq("shop_id",currentShop.id)
-  .order("name");
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- document.getElementById("stockList").innerHTML=(data||[]).map(p=>`
- <div class="item">
- <b>${safe(p.name)}</b>
- <p>${safe(p.category||"")}</p>
- <h3>Stock: ${money(p.stock_quantity)}</h3>
- </div>`).join("")||"<p>No stock records.</p>";
+ const {data,error}=await db.from("products").select("name,category,stock_quantity").eq("shop_id",currentShop.id).order("name");
+ if(error){ msg(error.message); return; }
+ document.getElementById("stockList").innerHTML=(data||[]).map(p=>`<div class="item"><b>${safe(p.name)}</b><p>${safe(p.category||"")}</p><h3>Stock: ${money(p.stock_quantity)}</h3></div>`).join("")||"<p>No stock records.</p>";
 }
 
 async function loadSales(){
- const {data,error}=await db.from("sales")
-  .select("*")
-  .eq("shop_id",currentShop.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  msg(error.message);
-  return;
- }
-
+ const {data,error}=await db.from("sales").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+ if(error){ msg(error.message); return; }
  const ids=[...new Set((data||[]).map(s=>s.customer_id).filter(Boolean))];
  let map={};
-
  if(ids.length){
-  const {data:cs}=await db.from("customers")
-   .select("id,name")
-   .eq("shop_id",currentShop.id)
-   .in("id",ids);
-
+  const {data:cs}=await db.from("customers").select("id,name").eq("shop_id",currentShop.id).in("id",ids);
   (cs||[]).forEach(c=>map[c.id]=c.name);
  }
-
  document.getElementById("salesList").innerHTML=(data||[]).map(s=>`
  <div class="item">
- <b>Invoice: ${safe(s.invoice_number||"-")}</b>
- <p>Customer: ${safe(map[s.customer_id]||"Walk-in Customer")}</p>
- <p>Total: ${money(s.total_amount)} MMK</p>
- <p>Payment: ${safe(s.payment_method||"-")}</p>
- <p>${safe(new Date(s.created_at).toLocaleString())}</p>
- <button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button>
+  <b>Invoice: ${safe(s.invoice_number||"-")}</b>
+  <p>Customer: ${safe(map[s.customer_id]||"Walk-in Customer")}</p>
+  <p>Total: ${money(s.total_amount)} MMK</p>
+  <p>Payment: ${safe(s.payment_method||"-")}</p>
+  <p>${safe(new Date(s.created_at).toLocaleString())}</p>
+  <button class="green" onclick="openReceipt('${s.id}','sales')">VIEW / PRINT RECEIPT</button>
  </div>`).join("")||"<p>No sales recorded yet.</p>";
 }
 
-/* EXPENSES AND REPORTS */
-
 async function saveExpense(){
  if(!canAccess("expenses"))return;
-
  const description=document.getElementById("expenseName").value.trim();
  const amount=Number(document.getElementById("expenseAmount").value||0);
-
- if(!description||amount<=0){
-  msg("Description နဲ့ Amount မှန်ကန်စွာဖြည့်ပါ");
-  return;
- }
-
- const {error}=await db.from("expenses").insert({
-  shop_id:currentShop.id,
-  description,
-  amount,
-  created_by:user.id
- });
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- document.getElementById("expenseName").value="";
- document.getElementById("expenseAmount").value="";
-
- await loadExpenses();
- msg("Expense saved");
+ if(!description||amount<=0){ msg("Description နဲ့ Amount မှန်ကန်စွာဖြည့်ပါ"); return; }
+ const {error}=await db.from("expenses").insert({shop_id:currentShop.id,description,amount,created_by:user.id});
+ if(error){ msg(error.message); return; }
+ document.getElementById("expenseName").value=""; document.getElementById("expenseAmount").value="";
+ await loadExpenses(); msg("Expense saved");
 }
 
 async function loadExpenses(){
- const {data,error}=await db.from("expenses")
-  .select("*")
-  .eq("shop_id",currentShop.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- document.getElementById("expenseList").innerHTML=(data||[]).map(e=>`
- <div class="item">
- <b>${safe(e.description)}</b>
- <h3>${money(e.amount)} MMK</h3>
- <p>${safe(new Date(e.created_at).toLocaleString())}</p>
- </div>`).join("")||"<p>No expenses yet.</p>";
+ const {data,error}=await db.from("expenses").select("*").eq("shop_id",currentShop.id).order("created_at",{ascending:false});
+ if(error){ msg(error.message); return; }
+ document.getElementById("expenseList").innerHTML=(data||[]).map(e=>`<div class="item"><b>${safe(e.description)}</b><h3>${money(e.amount)} MMK</h3><p>${safe(new Date(e.created_at).toLocaleString())}</p></div>`).join("")||"<p>No expenses yet.</p>";
 }
 
 async function loadReports(){
@@ -1572,48 +954,24 @@ async function loadReports(){
   db.from("sales").select("total_amount").eq("shop_id",currentShop.id),
   db.from("expenses").select("amount").eq("shop_id",currentShop.id)
  ]);
-
- if(s.error){
-  msg(s.error.message);
-  return;
- }
-
- if(e.error){
-  msg(e.error.message);
-  return;
- }
-
+ if(s.error||e.error){ msg((s.error||e.error).message); return; }
  const revenue=(s.data||[]).reduce((a,x)=>a+Number(x.total_amount||0),0);
  const expenses=(e.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);
-
  document.getElementById("reportData").innerHTML=`
- <div class="stat">Total Sales<strong>${money(revenue)} MMK</strong></div>
- <div class="stat">Total Expenses<strong>${money(expenses)} MMK</strong></div>
- <div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div>
- <p class="small">Balance = Sales minus recorded expenses. Product purchase costs are not included yet.</p>`;
+  <div class="stat">Total Sales<strong>${money(revenue)} MMK</strong></div>
+  <div class="stat">Total Expenses<strong>${money(expenses)} MMK</strong></div>
+  <div class="stat">Balance<strong>${money(revenue-expenses)} MMK</strong></div>`;
 }
 
 async function checkSession(){
  const {data,error}=await db.auth.getSession();
-
- if(error){
-  msg(error.message);
-  return;
- }
-
- if(data.session){
-  user=data.session.user;
-  await startApp();
- }
+ if(error){ msg(error.message); return; }
+ if(data.session){ user=data.session.user; await startApp(); }
 }
 
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
-  user=null;
-  currentShop=null;
-  currentRole=null;
-  cart=[];
-
+  user=null; currentShop=null; currentRole=null; cart=[];
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
  }
@@ -1631,6 +989,5 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
-
 </body>
 </html>
